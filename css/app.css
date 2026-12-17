@@ -405,3 +405,6 @@ a.src { color: var(--deep); font-weight: 600; font-size: 12.5px; }
   .rpt-doc { border: 0; padding: 0; }
   .draft-band { position: static; }
 }
+
+/* separador entre contexto público y ejercicio simulado */
+.sec-sim { margin: 28px 0 10px; font-size: 1.05rem; color: var(--muted, #5b6b66); border-top: 1px solid rgba(21,40,47,.12); padding-top: 18px; }

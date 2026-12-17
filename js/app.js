@@ -36,7 +36,7 @@
       <div class="ctx-item"><span class="k">Faena</span><span class="v">${esc(co.faena)}</span></div>
       <div class="ctx-item hide-sm"><span class="k">Cuenca</span><span class="v">${esc(co.cuenca)}</span></div>
       <div class="ctx-item ctx-fresh ${fr.delayed ? "bad" : fr.late.length ? "warn" : ""}"><span class="k">Datos</span><span class="v">${ic("reloj")} ${fr.newest ? A.hhmm(fr.newest) + " · " + A.rel(fr.newest) : "sin datos"}${fr.late.length ? ` <a href="#/instrumentos?estado=problema" class="late">${fr.late.length} con demora</a>` : ""}</span></div>
-      ${co.real ? `<a class="ctx-real" href="#/contingencia">Contexto público real · lecturas simuladas</a>` : ""}
+      ${co.real ? `<a class="ctx-real" href="#/${co.module.route}">Contexto público real · lecturas simuladas</a>` : ""}
       <div class="ctx-user"><span class="avatar" aria-hidden="true">${esc(initials)}</span><span><span class="v">${esc(s.name)}</span><span class="role-chip">${CF.ROLES[s.role].name}</span></span></div>`;
     $("#menuBtn").addEventListener("click", (e) => { e.stopPropagation(); document.body.classList.toggle("nav-open"); });
   }
@@ -65,7 +65,7 @@
     A.keepScroll = false;
     try { V[route](v, arg ? decodeURIComponent(arg) : null, query); }
     catch (err) { console.error(err); v.innerHTML = A.empty("No se pudo mostrar esta pantalla", "Ocurrió un error al cargar los datos de la demo. Vuelve al resumen o reinicia los datos de esta empresa en Usuarios y roles.", `<a class="btn" href="#/resumen">Ir al resumen</a>`); }
-    document.title = `${TITLES[route] || "ConfIA"} · ConfIA (demo)`;
+    document.title = `${(!isPublic && A.D() && A.D().co.module.route === route ? A.D().co.module.name : TITLES[route]) || "ConfIA"} · ConfIA (demo)`;
     if (!same && !A.keepScroll) window.scrollTo(0, 0);
   };
 

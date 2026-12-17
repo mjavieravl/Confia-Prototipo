@@ -40,7 +40,7 @@
       <section class="honest">
         <div><h2>Una alerta es una señal para revisar, no un veredicto.</h2>
         <p>ConfIA no afirma que haya contaminación, no reemplaza al laboratorio ni a los especialistas, y nunca opera equipos de la faena. La decisión siempre es del equipo responsable.</p></div>
-        <div class="honest-side"><p>La demo trae tres empresas mineras ficticias, cada una con una realidad distinta: alta cordillera, desierto y valle con tranque de relaves.</p>
+        <div class="honest-side"><p>La demo trae cuatro mineras reales con contexto público citado (Anglo American, Codelco Andina, Codelco Distrito Norte y Los Pelambres), cada una con una realidad distinta. Las lecturas y alertas son simuladas.</p>
         <button class="btn" onclick="confiaInstall()">Instalar como app</button></div>
       </section>`;
   };
@@ -57,7 +57,7 @@
             <button class="co-card" data-co="${c.id}" aria-label="Entrar como ${esc(c.name)}">
               <img src="${c.photo}" alt="" loading="lazy"/>
               <div class="co-body">
-                ${c.real ? `<span class="co-real">Caso real · contexto público al ${esc(c.cutoff)}</span>` : ""}<span class="co-region">${esc(c.region)}</span>
+                ${c.real ? `<span class="co-real">Caso real · contexto público al 17 dic 2026</span>` : ""}<span class="co-region">${esc(c.region)}</span>
                 <h2>${esc(c.name)}</h2>
                 <p class="co-faena">${esc(c.faena)} · cuenca ${esc(c.cuenca)}</p>
                 <p>${esc(c.tagline)}</p>
@@ -66,7 +66,7 @@
               </div>
             </button>`).join("")}
         </div>
-        <p class="pick-note">Minera Cordillera Andina, Minera Desierto Alto y Minera Valle Verde son ficticias. El espacio de Anglo American usa noticias y comunicados públicos con sus fuentes; las lecturas de sensores, alertas y usuarios son simulados. ConfIA no está conectada a sistemas de Anglo American ni está afiliada a la empresa.</p>
+        <p class="pick-note">Cada espacio usa noticias y comunicados públicos con sus fuentes, con corte al 17 dic 2026. Las lecturas de sensores, las alertas y los usuarios son un ejercicio simulado. ConfIA no está conectada a sistemas de estas empresas ni está afiliada a ellas.</p>
       </section>`;
     $$(".co-card", v).forEach((b) => b.addEventListener("click", () => {
       A.pickedCompany = b.dataset.co;
@@ -87,7 +87,7 @@
         <form class="login-form" id="loginForm" novalidate>
           <a class="back-link" href="#/empresa">${ic("atras")} Cambiar empresa</a>
           <h1>Iniciar sesión</h1>
-          <p class="muted">Es una demo: escribe cualquier usuario y contraseña. No uses tu contraseña real; no se guarda ni se envía a ningún lado.</p>${c.real ? `<p class="note">Espacio de demostración preparado por ConfIA con contexto público. No es un sistema de Anglo American ni da acceso a nada de la empresa.</p>` : ""}
+          <p class="muted">Es una demo: escribe cualquier usuario y contraseña. No uses tu contraseña real; no se guarda ni se envía a ningún lado.</p>${c.real ? `<p class="note">Espacio de demostración preparado por ConfIA con contexto público. No es un sistema de ${esc(c.name)} ni da acceso a nada de la empresa.</p>` : ""}
           <label class="field">Correo o usuario<input name="user" type="text" autocomplete="off" placeholder="nombre@empresa.cl"/></label>
           <label class="field">Contraseña<input name="pass" type="password" autocomplete="off" placeholder="cualquier cosa"/></label>
           <fieldset class="roles"><legend>Entrar con el rol de</legend>
@@ -160,7 +160,7 @@
     v.innerHTML = `
       <div class="page-top">
         <div><p class="hello-sm">${greet}, ${esc(A.session.name.split(" ")[0])}.</p><h1>¿Qué requiere atención ahora?</h1></div>
-        <div class="fresh-box ${fr.delayed ? "bad" : ""}">${ic("reloj")}<div><strong>Datos al ${fr.newest ? A.hhmm(fr.newest) : "—"}</strong><span>${fr.newest ? A.rel(fr.newest) : ""} · demo con datos ficticios</span></div></div>
+        <div class="fresh-box ${fr.delayed ? "bad" : ""}">${ic("reloj")}<div><strong>Datos al ${fr.newest ? A.hhmm(fr.newest) : "—"}</strong><span>${fr.newest ? A.rel(fr.newest) : ""} · lecturas simuladas</span></div></div>
       </div>
       ${fr.late.length ? `<div class="banner warn">${ic("sindatos")}<span><strong>${fr.late.length} ${fr.late.length === 1 ? "punto tiene" : "puntos tienen"} datos demorados o ausentes</strong> (${fr.late.join(", ")}). Ahí la falta de alerta no significa que el agua esté normal.</span><a href="#/instrumentos${q({ estado: "problema" })}">Ver instrumentos</a></div>` : ""}
       <div class="counters">${counters.map(([k, n, href, sub]) => `<a class="counter ${n ? "" : "zero"}" href="${href}"><span class="c-k">${k}</span><span class="c-n">${n}</span><span class="c-s">${sub}</span></a>`).join("")}</div>
@@ -300,6 +300,28 @@
     $$("[data-e]", v).forEach((b) => b.addEventListener("click", () => { V.instrumentos.f = { estado: b.dataset.e }; history.replaceState(null, "", "#/instrumentos"); V.instrumentos(v, null, {}); }));
   };
 
+  /* ----- contexto público real (con fuentes) para el módulo de cada empresa ----- */
+  function publicCtx(co) {
+    if (!co.ctx) return "";
+    const S = co.sources, x = co.ctx;
+    const tl = A.log().filter((e) => e.by === "fuente").reverse();
+    return `
+      <div class="banner info">${ic("advertencia")}<span>Contexto público al ${esc(co.cutoff)}: las cifras de esta sección vienen de las noticias y comunicados enlazados. <strong>Las lecturas, alertas y usuarios del resto de la app son un ejercicio simulado</strong>, no mediciones de ${esc(co.name)} ni de una autoridad. ConfIA no está conectada a la empresa ni afiliada a ella.</span></div>
+      <div class="facts-grid">${x.facts.map(([n, t, k]) => `<div class="fact"><span class="fact-n">${esc(n)}</span><p>${esc(t)}</p>${A.srcLink(S[k])}</div>`).join("")}</div>
+      <div class="sum-grid">
+        <section class="card"><h2>Cronología pública</h2>
+          <ol class="timeline">${tl.map((e) => `<li class="tl"><span class="tl-time">${A.dt(e.t)}</span><div>${esc(e.text)}<div class="small">${A.srcLink(e.src)}</div></div></li>`).join("")}</ol></section>
+        <section class="stack">
+          <section class="card"><h2>Pendiente al corte</h2><ul class="ticks">${x.pending.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+            <p class="small">${x.pendingSrc.map((k) => A.srcLink(S[k])).join(" · ")}</p></section>
+          <section class="card"><h2>Antecedentes</h2>${x.background.map(([t, k]) => `<p>${esc(t)}</p><p class="small">${A.srcLink(S[k])}</p>`).join("")}
+            <p class="note">${esc(x.fit)}</p></section>
+        </section>
+      </div>
+      <h2 class="sec-sim">Ejercicio simulado</h2>`;
+  }
+  const modHead = (co, fallbackT, fallbackL) => `<div class="page-top"><div><h1>${esc(co.module.name || fallbackT)}</h1><p class="lead">${esc(co.module.lead || fallbackL)}</p></div></div>${publicCtx(co)}`;
+
   /* ----- módulo propio de cada empresa ----- */
   V.captaciones = function (v) {
     const d = D();
@@ -307,7 +329,7 @@
     const ds = top ? A.downstream(top.station).filter((p) => p.kind === "receptor") : [];
     const avisos = A.state().module.avisos || {};
     v.innerHTML = `
-      <div class="page-top"><div><h1>Captaciones aguas abajo</h1><p class="lead">En alta cordillera lo más sensible está aguas abajo: agua potable rural, riego y la toma urbana. Aquí ves cuánto tardaría en llegar una señal y el estado de los avisos preventivos.</p></div></div>
+      ${modHead(d.co, "Captaciones aguas abajo", "En alta cordillera lo más sensible está aguas abajo: agua potable, riego y tomas urbanas. Aquí ves cuánto tardaría en llegar una señal y el estado de los avisos preventivos.")}
       <div class="banner info">${ic("advertencia")}<span>ConfIA <strong>no envía avisos</strong>: prepara un borrador para que el equipo lo revise y lo comunique por los canales oficiales. Los tiempos son rangos estimados con velocidades referenciales.</span></div>
       <section class="card">
         <div class="card-head"><div><h2>Receptores</h2><div class="sub">${top ? `Tiempos calculados desde ${top.station} (alerta ${top.id}, ${esc(A.LV[top.level].name.toLowerCase())}).` : "Sin alerta ambiental activa."}</div></div></div>
@@ -337,12 +359,12 @@
   V.pozos = function (v) {
     const d = D();
     v.innerHTML = `
-      <div class="page-top"><div><h1>Pozos y bofedales</h1><p class="lead">En el desierto el agua es escasa: se vigila cuánto se extrae y si baja el nivel bajo el bofedal. El arsénico tiene un fondo natural alto, por eso se compara con la línea base de cada punto y no solo con la norma.</p></div></div>
+      ${modHead(d.co, "Pozos y bofedales", "En el desierto el agua es escasa: se vigila cuánto se extrae y si baja el nivel bajo el humedal.")}
       <div class="sum-grid">
         <section class="card"><div class="card-head"><div><h2>Extracción por pozo</h2><div class="sub">Caudal actual frente al autorizado (cifras ilustrativas).</div></div></div>
           <div class="wells">${d.WELLS.map((w) => { const pct = w.auth ? (w.rate / w.auth) * 100 : 0; const cls = pct >= 98 ? "hi" : pct >= 90 ? "mid" : ""; return `<div class="well"><div class="row between"><strong>${w.name}</strong><span class="muted small">${esc(w.state)}</span></div><div class="meter ${cls}" role="img" aria-label="${w.name}: ${fmt(w.rate, 1)} de ${w.auth} L/s"><i style="width:${Math.min(100, pct)}%"></i></div><div class="row between small"><span>${fmt(w.rate, 1)} L/s</span><span class="muted">autorizado ${w.auth} L/s · ${fmt(pct, 0)}%</span></div></div>`; }).join("")}</div>
           <button class="btn" id="manual">Registrar medición manual</button></section>
-        <section class="card"><div class="card-head"><div><h2>Nivel bajo el bofedal (PZ-03)</h2><div class="sub">Metros bajo la superficie, 7 días. Más alto = agua más profunda.</div></div><a class="link" href="#/punto/PZ-03">Detalle</a></div><div id="pz3"></div>${A.legend()}</section>
+        <section class="card"><div class="card-head"><div><h2>Nivel bajo el humedal (PZ-03)</h2><div class="sub">Metros bajo la superficie, 7 días. Más alto = agua más profunda.</div></div><a class="link" href="#/punto/PZ-03">Detalle</a></div><div id="pz3"></div>${A.legend()}</section>
       </div>
       <section class="card"><div class="card-head"><div><h2>Piezómetro de control (PZ-04)</h2><div class="sub">Si el control se mantiene estable mientras PZ-03 baja, el efecto es local.</div></div></div><div id="pz4"></div></section>`;
     const draw = () => { A.chartFor($("#pz3", v), "PZ-03", "nivel", 168, 230); A.chartFor($("#pz4", v), "PZ-04", "nivel", 168, 180); };
@@ -356,15 +378,15 @@
     const items = ["Muro sin grietas ni filtraciones visibles", "Canal de contorno despejado", "Drenes del muro operando", "Piezómetros del muro leídos", "Vertedero de emergencia sin rebalse"];
     const ck = A.state().module.check || {};
     v.innerHTML = `
-      <div class="page-top"><div><h1>Tranque y lluvias</h1><p class="lead">En un valle con lluvias de invierno, lo crítico es el tranque de relaves: después de cada lluvia se revisan los drenes, el sulfato y la turbidez aguas abajo, y se hace la inspección post-lluvia.</p></div></div>
+      ${modHead(d.co, "Tranque y lluvias", "Lo crítico es el tranque de relaves: después de cada lluvia se revisan los drenes, el sulfato y la turbidez aguas abajo, y se hace la inspección post-lluvia.")}
       <div class="sum-grid">
-        <section class="card"><div class="card-head"><div><h2>Lluvia registrada en la faena</h2><div class="sub">Pluviómetro de la faena (ficticio), últimas 72 horas. No es un pronóstico.</div></div><div class="big-n">${fmt(total, 0)}<small> mm</small></div></div><div id="rain"></div></section>
+        <section class="card"><div class="card-head"><div><h2>Lluvia registrada en la faena</h2><div class="sub">${esc(d.co.rainNote || "Pluviómetro de la faena, últimas 72 horas.")} No es un pronóstico.</div></div><div class="big-n">${fmt(total, 0)}<small> mm</small></div></div><div id="rain"></div></section>
         <section class="card"><div class="card-head"><div><h2>Inspección post-lluvia</h2><div class="sub">${ck.t ? `Última: ${esc(ck.by)} · ${A.dt(new Date(ck.t))}` : "Pendiente desde la última lluvia"}</div></div></div>
           <form id="chk" class="checks">${items.map((t, i) => `<label><input type="checkbox" name="c" value="${esc(t)}" ${(ck.items || []).includes(t) ? "checked" : ""}/> ${esc(t)}</label>`).join("")}
           <label class="field">Observaciones<textarea name="obs" placeholder="Ej.: dren 3 con caudal mayor al habitual."></textarea></label>
           <button class="btn btn-primary">Registrar inspección</button></form></section>
       </div>
-      <section class="card"><div class="card-head"><div><h2>Sulfato en los drenes del tranque (VV-02)</h2><div class="sub">Siete días. Un alza sostenida con baja de pH puede ser señal temprana de drenaje ácido.</div></div><a class="link" href="#/punto/VV-02">Detalle</a></div><div id="so4"></div>${A.legend()}</section>`;
+      <section class="card"><div class="card-head"><div><h2>Sulfato en las piscinas colectoras (VV-02)</h2><div class="sub">Siete días. Un alza sostenida con baja de pH puede ser señal temprana de drenaje ácido.</div></div><a class="link" href="#/punto/VV-02">Detalle</a></div><div id="so4"></div>${A.legend()}</section>`;
     const draw = () => { C.barChart($("#rain", v), { data: d.rain, unit: "mm", dec: 1, label: "Lluvia horaria, últimas 72 horas" }); A.chartFor($("#so4", v), "VV-02", "so4", 168, 220); };
     draw(); v._resize = draw;
     $("#chk", v).addEventListener("submit", (e) => {
@@ -515,7 +537,7 @@
             ${inst !== "ok" ? `<p class="small warn-t">${ic(A.INST[inst].icon)} ${inst === "sospechoso" ? "Las últimas lecturas son sospechosas (valor fijo). No las uses para decidir." : "Los tramos sin línea son períodos sin datos."}</p>` : ""}</section>
           <section class="card"><h2 class="sec-n">3. Contexto</h2>
             <div class="ctx-grid"><div class="map-wrap" id="alMap">${A.mapSVG({ selected: a.station, highlight: a.kind === "ambiental" ? a.station : null, layers: { etiquetas: true } })}</div>
-            <div><h3>Aguas abajo de ${a.station}</h3>${ds.length ? `<ol class="dslist">${ds.map((p) => `<li class="ds-${p.kind}"><span><strong>${p.id}</strong> ${esc(p.name)}${p.kind === "receptor" ? `<em>${esc(p.use)}</em>` : ""}</span><span class="num">${fmt(p.dist, 1)} km · ${A.etaText(p.dist)}</span></li>`).join("")}</ol><p class="small muted">Rangos estimados con velocidades referenciales; dependen del caudal real.</p>` : `<p class="muted">${s.line === "none" ? "Piezómetro de agua subterránea: no aplica traslado superficial. Receptor asociado: bofedal." : "No hay puntos aguas abajo."}</p>`}</div></div></section>
+            <div><h3>Aguas abajo de ${a.station}</h3>${ds.length ? `<ol class="dslist">${ds.map((p) => `<li class="ds-${p.kind}"><span><strong>${p.id}</strong> ${esc(p.name)}${p.kind === "receptor" ? `<em>${esc(p.use)}</em>` : ""}</span><span class="num">${fmt(p.dist, 1)} km · ${A.etaText(p.dist)}</span></li>`).join("")}</ol><p class="small muted">Rangos estimados con velocidades referenciales; dependen del caudal real.</p>` : `<p class="muted">${s.line === "none" ? "Piezómetro de agua subterránea: no aplica traslado superficial. Receptor asociado: humedal." : "No hay puntos aguas abajo."}</p>`}</div></div></section>
           <section class="card"><div class="card-head"><h2 class="sec-n">4. Actividad</h2><a class="link" href="#/bitacora?alerta=${a.id}">Ver en bitácora</a></div>
             ${labs.length ? `<h3>Muestras de laboratorio</h3><ul class="items">${labs.map((x) => labItem(x)).join("")}</ul>` : ""}
             ${acts.length ? `<h3>Decisiones y acciones</h3><ul class="items">${acts.map((x) => actItem(x)).join("")}</ul>` : ""}
@@ -663,7 +685,7 @@
             <h2>Muestras de laboratorio</h2>${sn.labs.length ? `<ul>${sn.labs.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "<p class='muted'>Sin muestras registradas al preparar.</p>"}
             <h2>Trazabilidad (entradas de bitácora)</h2>
             <ol class="timeline">${sn.entries.map((eid) => log.find((e) => e.id === eid)).filter(Boolean).map((e) => tlItem(e)).join("")}</ol>
-            <p class="small muted">Datos de origen: series de ${esc(sn.station)} y bitácora de la alerta <a href="#/alerta/${r.alert}">${r.alert}</a>. Los datos son ficticios de demostración.</p>`
+            <p class="small muted">Datos de origen: series de ${esc(sn.station)} y bitácora de la alerta <a href="#/alerta/${r.alert}">${r.alert}</a>. Los datos son simulados de demostración.</p>`
           : `<p>Informe periódico de demostración. Contiene el resumen mensual de monitoreo, alertas del período y acciones verificadas.</p><p class="muted small">Contenido de ejemplo: en esta demo no se generó el documento completo.</p>`}
           <footer class="rpt-foot">ConfIA apoya decisiones humanas: no reemplaza análisis de laboratorio ni el criterio de especialistas. ${r.status === "aprobado" || r.status === "exportado" ? `Aprobado por ${esc(r.approvedByName || A.whoName(r.approvedBy))}${r.approvedAt ? " el " + A.dt(r.approvedAt) : ""}.` : "Documento no aprobado."}</footer>
         </article>
@@ -678,7 +700,7 @@
           <section class="card"><h2>Historial</h2><ul class="plain">${(r.history || [{ t: r.t, by: r.byName || A.whoName(r.by), action: "Creado" }]).map((h) => `<li><span><strong>${esc(h.action)}</strong> · ${esc(h.by)}</span><span class="muted small">${A.dt(new Date(h.t))}${h.note ? " · " + esc(h.note) : ""}</span></li>`).join("")}</ul></section>
         </aside>
       </div>`;
-    const txt = () => `${draft ? "BORRADOR — PENDIENTE DE APROBACIÓN\n\n" : ""}${r.title}\n${r.id} · ${d.co.name} · ${d.co.faena}\nEstado: ${A.RPT[r.status]}\n\n${sn ? `Resumen: ${sn.summary}\nPunto: ${sn.station}\nParámetro: ${sn.param}\nValor: ${sn.value}\nUmbral: ${sn.threshold}\n\nAcciones:\n${sn.actions.join("\n") || "—"}\n\nMuestras:\n${sn.labs.join("\n") || "—"}\n\nBitácora: ${sn.entries.join(", ")}` : "Informe periódico de demostración."}\n\nDatos ficticios de demostración.`;
+    const txt = () => `${draft ? "BORRADOR — PENDIENTE DE APROBACIÓN\n\n" : ""}${r.title}\n${r.id} · ${d.co.name} · ${d.co.faena}\nEstado: ${A.RPT[r.status]}\n\n${sn ? `Resumen: ${sn.summary}\nPunto: ${sn.station}\nParámetro: ${sn.param}\nValor: ${sn.value}\nUmbral: ${sn.threshold}\n\nAcciones:\n${sn.actions.join("\n") || "—"}\n\nMuestras:\n${sn.labs.join("\n") || "—"}\n\nBitácora: ${sn.entries.join(", ")}` : "Informe periódico de demostración."}\n\nDatos simulados de demostración.`;
     const act = {
       send: () => { A.rptStep(r, "pendiente", "Enviado a aprobación"); A.toast("Informe enviado a aprobación"); A.render(); },
       approve: () => A.openModal("Aprobar informe", `<p>Al aprobar, el informe deja de ser borrador y queda listo para exportar. Tu aprobación queda en la bitácora.</p><div class="row end"><button class="btn" data-close>Cancelar</button><button class="btn btn-primary" id="ok">Aprobar</button></div>`, (m) => $("#ok", m).addEventListener("click", () => { A.rptStep(r, "aprobado", "Aprobado"); A.closeModal(); A.toast("Informe aprobado"); A.render(); })),
@@ -751,7 +773,7 @@
           <tr class="me"><td><strong>${esc(me.name)}</strong> (tú)</td><td>Usuario de demostración</td><td>${CF.ROLES[me.role].name}</td></tr>
           ${d.PEOPLE.map((p) => `<tr><td>${esc(p.name)}</td><td>${esc(p.title)}</td><td>${CF.ROLES[p.role].name}</td></tr>`).join("")}
           ${d.TEAMS.map((t) => `<tr><td>${esc(t.name)}</td><td>Equipo</td><td class="muted">Recibe asignaciones</td></tr>`).join("")}</tbody></table></div>
-          <p class="small muted">Personas ficticias de demostración.</p></section>
+          <p class="small muted">Usuarios de demostración, no son personas reales.</p></section>
         <section class="card"><h2>Probar otro rol</h2><p>Solo para la demo: cambia tu rol para ver cómo cambian los permisos.</p>
           <div class="roles">${Object.entries(CF.ROLES).map(([k, r]) => `<label class="role-opt"><input type="radio" name="r" value="${k}" ${k === me.role ? "checked" : ""}/><span><strong>${r.name}</strong><small>${r.desc}</small></span></label>`).join("")}</div>
           <hr/><p class="small muted">Los datos que registras en la demo se guardan solo en este navegador.</p><button class="btn btn-danger-o" id="reset">Reiniciar datos de esta empresa</button></section>

@@ -1,7 +1,9 @@
 /* ConfIA · datos de demostración por empresa.
- * TODO lo que hay aquí es FICTICIO o ILUSTRATIVO: empresas, faenas, estaciones, coordenadas
- * esquemáticas, lecturas, umbrales, tiempos de traslado, personas y receptores. No representa
- * mediciones reales, límites normativos validados ni el estado ambiental de ninguna operación.
+ * Las cuatro empresas son reales, pero ConfIA NO está conectada a ninguna ni afiliada a ellas.
+ * Lo único real es el "contexto público": hechos de noticias y comunicados citados con su enlace
+ * (corte: 17 dic 2026, 10:00 hora de Chile). Estaciones, lecturas, umbrales, alertas, tiempos de
+ * traslado y personas son SIMULADOS o ILUSTRATIVOS y no representan mediciones reales ni el
+ * estado ambiental de ninguna operación.
  */
 (function () {
   "use strict";
@@ -41,17 +43,54 @@
     resp: { name: "Responsable ambiental", desc: "Además resuelve y cierra alertas, aprueba informes y cambia umbrales." }
   };
 
-  /* ================== EMPRESA 1 · alta cordillera ================== */
+  const hAt = (iso) => (NOW.getTime() - new Date(iso).getTime()) / HOUR;
+  const CUTOFF = "17 dic 2026, 10:00 (hora de Chile)";
+  const DEMO_PEOPLE = (extra) => [
+    { id: "u-resp", name: "Responsable ambiental (usuario demo)", role: "resp", title: "Cargo de ejemplo, no es una persona real" },
+    { id: "u-resp2", name: "Gerencia de medio ambiente (usuario demo)", role: "resp", title: "Cargo de ejemplo, no es una persona real" },
+    { id: "u-jefe", name: "Jefe de turno (usuario demo)", role: "jefe", title: "Cargo de ejemplo, no es una persona real" },
+    { id: "u-op", name: "Operador de sala de control (usuario demo)", role: "operador", title: "Cargo de ejemplo, no es una persona real" },
+    { id: "u-op2", name: extra || "Técnico de terreno (usuario demo)", role: "operador", title: "Cargo de ejemplo, no es una persona real" }
+  ];
+
+  /* ================== CODELCO · DIVISIÓN ANDINA (contexto público real) ================== */
+  const SRC_AND = {
+    ed5: { name: "El Desconcierto, 5 nov 2026", url: "https://eldesconcierto.cl/medio-ambiente/codelco-confirma-derrame-relaves-y-esval-cierra-captacion-agua-rio-aconcagua-n5463801" },
+    em5: { name: "Emol, 5 nov 2026", url: "https://www.emol.com/noticias/Nacional/2026/11/05/1216228/medio-ambiente-sma-codelco-relave.html" },
+    rm5: { name: "Reporte Minero, 5 nov 2026 (SMA)", url: "https://reporteminero.cl/noticia/noticias/2026/11/sma-fiscaliza-division-andina-codelco-derrame-relaves" },
+    mch6: { name: "MCH, Cogrid Los Andes (6 nov 2026)", url: "https://www.mch.cl/codelco-andina-informa-en-cogrid-provincial-de-los-andes-resultados-de-monitoreos-a-rios-blanco-y-aconcagua/" },
+    rm7: { name: "Reporte Minero, 7 nov 2026", url: "https://www.reporteminero.cl/noticia/noticias/2026/11/codelco-andina-normalidad-rios-incidente-relaves-noviembre" },
+    cnn19: { name: "CNN Chile, ene 2019 (incidente anterior)", url: "https://www.cnnchile.com/pais/derrame-de-relave-minero-en-rio-blanco-obligo-a-suspender-produccion-en-planta-de-esval-en-los-andes/" }
+  };
   const andes = {
     id: "andes",
-    name: "Minera Cordillera Andina",
-    faena: "Faena Alto Mapocho",
-    region: "Región Metropolitana · alta cordillera",
-    cuenca: "Río Mapocho",
+    real: true,
+    name: "Codelco · División Andina",
+    faena: "División Andina (cajón del río Blanco)",
+    region: "Región de Valparaíso · Los Andes, alta cordillera",
+    cuenca: "Río Blanco y río Aconcagua",
     photo: "img/invierno-faena.jpg",
-    tagline: "Faena de alta montaña con captaciones de agua potable aguas abajo.",
-    needs: ["Proteger captaciones de agua potable aguas abajo", "Metales disueltos (manganeso, cobre)", "Turbidez por deshielo diario"],
-    module: { route: "captaciones", name: "Captaciones aguas abajo" },
+    tagline: "Caso con contexto público real: derrame parcial de relaves al río Blanco el 5 de noviembre de 2026, con cierre preventivo de captaciones aguas abajo.",
+    needs: ["Avisar a tiempo a captaciones de agua potable y riego del Aconcagua", "Sistema de transporte de relaves junto al río", "Turbidez por deshielo diario"],
+    module: { route: "captaciones", name: "Captaciones del Aconcagua",
+      lead: "Lo más sensible está aguas abajo: la captación de agua potable de Esval en Los Andes y las bocatomas de riego del Aconcagua. El 5 de noviembre ambas cerraron de forma preventiva tras el derrame de relaves. Aquí ves cuánto tardaría en llegar una señal y el estado de los avisos preventivos." },
+    cutoff: CUTOFF,
+    sources: SRC_AND,
+    ctx: {
+      facts: [
+        ["5 nov", "derrame parcial de relaves en el sector Rápido RV4, con posible llegada al río Blanco; detención total de la concentradora", "ed5"],
+        ["1 a 5 m³", "volumen preliminar de material que llegó al río Blanco, según la empresa en el Cogrid de Los Andes", "mch6"],
+        ["2 y 5", "días hábiles que dio la SMA para entregar datos del derrame y luego un informe técnico consolidado", "rm5"],
+        ["Sin cambios", "en pH, conductividad, temperatura y apariencia del agua en los ríos Blanco y Aconcagua, según la empresa, Esval y la Junta de Vigilancia", "rm7"]
+      ],
+      pending: [
+        "La investigación de la SMA sigue abierta; el informe técnico consolidado debía incluir causas e impactos en agua, suelo, flora, fauna y medio humano.",
+        "La Municipalidad de Hijuelas presentó una denuncia ante el Servicio de Salud y la DGA."
+      ],
+      pendingSrc: ["rm5", "ed5"],
+      background: [["En enero de 2019 otro derrame de relaves en el río Blanco obligó a Esval a suspender de forma preventiva su planta de Los Andes.", "cnn19"]],
+      fit: "Esta faena muestra para qué sirve avisar con tiempo: la Junta de Vigilancia valoró el aviso oportuno, que permitió cerrar compuertas de forma preventiva."
+    },
     seed: 20261217,
     params: {
       ph: { base: 7.45, sd: 0.06, thr: { min: 6.5, max: 8.5 }, warn: { min: 6.8, max: 8.2 }, source: "Sensor en línea" },
@@ -62,41 +101,34 @@
       mn: { base: 0.038, sd: 0.004, thr: { max: 0.1 }, warn: { max: 0.07 }, source: "Analizador en línea + laboratorio" },
       cu: { base: 0.021, sd: 0.003, thr: { max: 0.2 }, warn: { max: 0.12 }, source: "Analizador en línea + laboratorio" }
     },
-    trib: { len: 9, joinKm: 16.5, name: "Estero Molina" },
+    trib: { len: 9, joinKm: 16.5, name: "Río Juncal" },
     stations: [
-      { id: "EM-01", name: "San Francisco alto", role: "Referencia aguas arriba", x: 845, y: 120, line: "main", km: 0, battery: 92, signal: "Buena", lastCal: 21, mult: { mn: 0.85, cu: 0.8, cond: 0.9, caudal: 0.6 } },
-      { id: "EM-02", name: "Descarga D-1", role: "Control de descarga", x: 735, y: 205, line: "main", km: 3.2, battery: 77, signal: "Intermitente", lastCal: 12, mult: { mn: 1.1, cu: 1.3, cond: 1.15, turb: 1.1, caudal: 0.7 }, nullLast: { cond: 3, caudal: 3 } },
-      { id: "EM-03", name: "San Francisco medio", role: "Control aguas abajo de la operación", x: 620, y: 290, line: "main", km: 7.4, battery: 88, signal: "Buena", lastCal: 9, mult: { cu: 1.15, cond: 1.08, caudal: 0.8 } },
-      { id: "EM-04", name: "Confluencia", role: "Control en confluencia", x: 470, y: 360, line: "main", km: 16.5, battery: 81, signal: "Buena", lastCal: 30, mult: { mn: 0.95, turb: 1.25, caudal: 1.3 } },
-      { id: "EM-05", name: "Mapocho alto", role: "Control aguas abajo", x: 250, y: 470, line: "main", km: 30.5, battery: 95, signal: "Buena", lastCal: 6, mult: { mn: 0.8, cu: 0.85, cond: 1.05, turb: 1.4, temp: 1.3, caudal: 1.6 } },
-      { id: "EM-06", name: "Estero Molina", role: "Afluente lateral (referencia)", x: 560, y: 470, line: "trib", km: 4, battery: 34, signal: "Sin señal", lastCal: 64, maintenance: true, mult: { mn: 0.7, cu: 0.6, cond: 0.85, caudal: 0.4 }, nullAll: 18 }
+      { id: "EM-01", name: "Río Blanco alto", role: "Referencia aguas arriba", x: 845, y: 120, line: "main", km: 0, battery: 92, signal: "Buena", lastCal: 21, mult: { mn: 0.85, cu: 0.8, cond: 0.9, caudal: 0.6 } },
+      { id: "EM-02", name: "Bajo canaleta de relaves (sector RV4)", role: "Control junto al sistema de relaves (ubicación ilustrativa)", x: 735, y: 205, line: "main", km: 3.2, battery: 77, signal: "Intermitente", lastCal: 12, mult: { mn: 1.1, cu: 1.3, cond: 1.15, turb: 1.1, caudal: 0.7 }, nullLast: { cond: 3, caudal: 3 } },
+      { id: "EM-03", name: "Río Blanco medio", role: "Control aguas abajo de la operación", x: 620, y: 290, line: "main", km: 7.4, battery: 88, signal: "Buena", lastCal: 9, mult: { cu: 1.15, cond: 1.08, caudal: 0.8 } },
+      { id: "EM-04", name: "Confluencia Blanco–Juncal", role: "Control donde nace el Aconcagua", x: 470, y: 360, line: "main", km: 16.5, battery: 81, signal: "Buena", lastCal: 30, mult: { mn: 0.95, turb: 1.25, caudal: 1.3 } },
+      { id: "EM-05", name: "Aconcagua antes de Los Andes", role: "Control aguas abajo", x: 250, y: 470, line: "main", km: 30.5, battery: 95, signal: "Buena", lastCal: 6, mult: { mn: 0.8, cu: 0.85, cond: 1.05, turb: 1.4, temp: 1.3, caudal: 1.6 } },
+      { id: "EM-06", name: "Río Juncal", role: "Afluente lateral (referencia)", x: 560, y: 470, line: "trib", km: 4, battery: 34, signal: "Sin señal", lastCal: 64, maintenance: true, mult: { mn: 0.7, cu: 0.6, cond: 0.85, caudal: 0.4 }, nullAll: 18 }
     ],
     receptors: [
-      { id: "CAP-A", type: "Captación de agua potable rural", name: "APR Quebrada Verde (ficticia)", x: 400, y: 400, line: "main", km: 22.5, pop: 3200, use: "Consumo humano", contact: "Operador APR (contacto ficticio)" },
-      { id: "CAP-B", type: "Bocatoma de canal de riego", name: "Canal El Arrayán (ficticio)", x: 180, y: 505, line: "main", km: 36, pop: null, use: "Riego, unos 140 regantes", contact: "Asociación de canalistas (ficticia)" },
-      { id: "CAP-C", type: "Toma de agua potable urbana", name: "Toma urbana T-1 (ilustrativa)", x: 95, y: 560, line: "main", km: 48, pop: 85000, use: "Consumo humano con planta de tratamiento", contact: "Sanitaria (contacto ficticio)" }
+      { id: "CAP-A", type: "Bocatomas de riego (ubicación ilustrativa)", name: "Primera sección del río Aconcagua", x: 400, y: 400, line: "main", km: 22.5, pop: null, use: "Riego. La Junta de Vigilancia cerró compuertas de forma preventiva el 5 nov (fuente pública).", contact: "Junta de Vigilancia del Río Aconcagua" },
+      { id: "CAP-B", type: "Captación superficial de agua potable (ubicación ilustrativa)", name: "Captación de Esval en Los Andes", x: 180, y: 505, line: "main", km: 36, pop: null, use: "Agua potable de Los Andes. Cerrada de forma preventiva el 5 nov y luego reanudada; abasteció con fuentes subterráneas (fuente pública).", contact: "Esval" },
+      { id: "CAP-C", type: "Usos aguas abajo (ilustrativo)", name: "Valle del Aconcagua (Hijuelas y otras comunas)", x: 95, y: 560, line: "main", km: 48, pop: null, use: "Riego y consumo. Hijuelas denunció ante Salud y la DGA (fuente pública).", contact: "Municipios y regantes" }
     ],
     facilities: [
-      { id: "OP", name: "Operación minera (rajo y planta)", x: 905, y: 210, type: "operacion" },
-      { id: "D-1", name: "Punto de descarga D-1", x: 760, y: 180, type: "descarga" },
-      { id: "PT", name: "Planta de tratamiento de aguas de contacto", x: 820, y: 270, type: "instalacion" }
+      { id: "OP", name: "División Andina (mina y planta concentradora)", x: 905, y: 210, type: "operacion" },
+      { id: "RV4", name: "Sistema de transporte de relaves, sector Rápido RV4 (ubicación ilustrativa)", x: 760, y: 180, type: "descarga" },
+      { id: "PIU", name: "Embalse Piuquenitos, desvío preventivo de aguas (ubicación ilustrativa)", x: 820, y: 270, type: "instalacion" }
     ],
     map: {
       terrain: ["#d9ddd0", "#e6eadf", "#eef2ec"], relief: "Cordillera de los Andes",
       main: [[880, 70], [845, 120], [790, 165], [735, 205], [680, 250], [620, 290], [545, 330], [470, 360], [400, 400], [320, 440], [250, 470], [180, 505], [95, 560], [20, 600]],
       trib: [[720, 600], [640, 530], [560, 470], [510, 410], [470, 360]],
-      labels: [["Río Mapocho", 330, 425, -28], ["Estero San Francisco", 700, 215, -36], ["Estero Molina", 600, 540, -38]],
-      areas: [{ d: "M0,470 C80,450 160,520 230,560 C260,580 300,600 320,620 L0,620 Z", fill: "#dfe3e6", label: "Área urbana (ilustrativa)", lx: 22, ly: 508 }]
+      labels: [["Río Aconcagua", 330, 425, -28], ["Río Blanco", 700, 215, -36], ["Río Juncal", 600, 540, -38]],
+      areas: [{ d: "M0,470 C80,450 160,520 230,560 C260,580 300,600 320,620 L0,620 Z", fill: "#dfe3e6", label: "Los Andes (ilustrativo)", lx: 22, ly: 508 }]
     },
-    people: [
-      { id: "vrojas", name: "Valentina Rojas", role: "resp", title: "Ingeniera ambiental" },
-      { id: "mfuentes", name: "Matías Fuentes", role: "resp", title: "Gerente de medio ambiente" },
-      { id: "cperez", name: "Camila Pérez", role: "jefe", title: "Jefa de turno de operaciones" },
-      { id: "jsoto", name: "Javier Soto", role: "jefe", title: "Jefe de turno de cumplimiento" },
-      { id: "lmunoz", name: "Lucía Muñoz", role: "operador", title: "Técnica de instrumentación" },
-      { id: "paraya", name: "Pedro Araya", role: "operador", title: "Operador de sala de control" }
-    ],
-    teams: [{ id: "t-inst", name: "Equipo de instrumentación" }, { id: "t-lab", name: "Laboratorio externo (ficticio)" }],
+    people: DEMO_PEOPLE("Técnico de instrumentación (usuario demo)"),
+    teams: [{ id: "t-inst", name: "Equipo de instrumentación (demo)" }, { id: "t-lab", name: "Laboratorio externo (demo)" }],
     bump(st, p, h) {
       if (p === "mn") {
         if (st === "EM-03" && h <= 7) return 0.155 * Math.pow((7 - h) / 7, 1.35);
@@ -117,73 +149,112 @@
       return 0;
     },
     alerts: [
-      { id: "AL-0142", kind: "ambiental", level: "naranja", param: "mn", station: "EM-03", value: "latest", det: 2.6, status: "asignada", assignee: "vrojas",
-        title: "Alza inusual de manganeso en San Francisco medio",
-        summary: "El manganeso supera el umbral preventivo (0,10 mg/L, ilustrativo) y está muy por sobre la línea de base del punto. El alza lleva unas 7 horas, coincide con más conductividad y un pH algo más bajo en el mismo punto, y no aparece en la referencia aguas arriba (EM-01).",
-        recommendation: "Verificar el sensor en terreno y tomar muestra de contraste para laboratorio acreditado. Revisar la descarga D-1 y la planta de tratamiento entre 3 y 9 horas atrás. Evaluar aviso preventivo a la APR Quebrada Verde mientras se confirma.",
-        confidence: "Media-alta: tres parámetros coherentes y sensor calibrado hace 9 días." },
-      { id: "AL-0141", kind: "instrumental", inst: "sin_datos", level: null, param: "cond", station: "EM-02", value: null, det: 3, status: "reconocida", assignee: "lmunoz",
-        title: "Control de descarga sin datos de conductividad y caudal",
-        summary: "El enlace de EM-02 tiene cortes intermitentes y no entrega conductividad ni caudal desde hace 3 horas. Es un problema del instrumento: no dice nada sobre la calidad del agua, pero deja sin vigilancia el punto de descarga.",
+      { id: "AL-0142", kind: "ambiental", level: "naranja", param: "mn", station: "EM-03", value: "latest", det: 2.6, status: "asignada", assignee: "u-resp",
+        title: "Ejercicio: alza inusual de manganeso en río Blanco medio",
+        summary: "Ejercicio simulado, no es un hecho real ni una medición de Codelco. En la serie simulada el manganeso supera el umbral preventivo (0,10 mg/L, ilustrativo) y se aparta de la línea de base del punto. El alza lleva unas 7 horas, coincide con más conductividad y un pH algo más bajo, y no aparece en la referencia aguas arriba (EM-01).",
+        recommendation: "Verificar el sensor en terreno y tomar muestra de contraste para laboratorio acreditado. Revisar el sistema de relaves entre 3 y 9 horas atrás. Preparar borrador de aviso a la Junta de Vigilancia y a Esval mientras se confirma, como se hizo el 5 de noviembre.",
+        confidence: "Ejercicio simulado: tres parámetros coherentes y sensor calibrado hace 9 días." },
+      { id: "AL-0141", kind: "instrumental", inst: "sin_datos", level: null, param: "cond", station: "EM-02", value: null, det: 3, status: "reconocida", assignee: "u-op2",
+        title: "Ejercicio: punto bajo la canaleta de relaves sin datos",
+        summary: "Ejercicio simulado. El enlace de EM-02 tiene cortes intermitentes y no entrega conductividad ni caudal desde hace 3 horas. Es un problema del instrumento: no dice nada sobre la calidad del agua, pero deja sin vigilancia el tramo junto al sistema de relaves.",
         recommendation: "Revisar enlace y alimentación en terreno. Activar muestreo manual de respaldo y registrar el período sin datos confiables.",
         confidence: "Alta: el diagnóstico es del instrumento, no del agua." },
       { id: "AL-0140", kind: "ambiental", level: "amarillo", param: "turb", station: "EM-04", value: "latest", det: 3.1, status: "nueva", assignee: null,
-        title: "Turbidez sobre lo habitual en confluencia",
-        summary: "La turbidez se aparta de la línea de base del punto. El patrón calza con sedimentos por deshielo de la tarde y con el aporte del Estero Molina, cuya estación (EM-06) está en mantención, así que no se puede contrastar.",
+        title: "Ejercicio: turbidez sobre lo habitual en la confluencia",
+        summary: "Ejercicio simulado. La turbidez se aparta de la línea de base del punto. El patrón calza con sedimentos por deshielo de la tarde y con el aporte del río Juncal, cuya estación (EM-06) está en mantención, así que no se puede contrastar.",
         recommendation: "Seguimiento: contrastar con caudal y con la próxima lectura de EM-05. Priorizar la vuelta a servicio de EM-06.",
         confidence: "Media: falta la estación de contraste EM-06." },
-      { id: "AL-0139", kind: "ambiental", level: "amarillo", param: "mn", station: "EM-04", value: "latest", det: 0.6, status: "seguimiento", assignee: "cperez",
-        title: "Leve aumento de manganeso en confluencia",
-        summary: "Variación pequeña sobre la línea de base, aún bajo el umbral preventivo. Por ubicación y tiempo podría ser la llegada atenuada de la señal de EM-03.",
+      { id: "AL-0139", kind: "ambiental", level: "amarillo", param: "mn", station: "EM-04", value: "latest", det: 0.6, status: "seguimiento", assignee: "u-jefe",
+        title: "Ejercicio: leve aumento de manganeso en la confluencia",
+        summary: "Ejercicio simulado. Variación pequeña sobre la línea de base, aún bajo el umbral preventivo. Por ubicación y tiempo podría ser la llegada atenuada de la señal de EM-03.",
         recommendation: "Revisar EM-04 con más frecuencia y comparar con el tiempo estimado de traslado.",
         confidence: "Baja-media: magnitud cercana a la variabilidad normal." },
       { id: "AL-0138", kind: "instrumental", inst: "sin_datos", level: null, param: "temp", station: "EM-06", value: null, det: 18, status: "seguimiento", assignee: "t-inst",
-        title: "Estero Molina en mantención programada, sin datos",
-        summary: "La estación está en mantención programada (recambio de batería y limpieza de sondas). No entrega datos desde hace 18 horas.",
+        title: "Ejercicio: río Juncal en mantención programada, sin datos",
+        summary: "Ejercicio simulado. La estación está en mantención programada (recambio de batería y limpieza de sondas). No entrega datos desde hace 18 horas.",
         recommendation: "Confirmar fecha de vuelta a servicio con instrumentación.",
         confidence: "Alta: mantención informada." },
-      { id: "AL-0131", kind: "ambiental", level: "naranja", param: "turb", station: "EM-04", value: 21.4, det: 286, status: "resuelta", assignee: "mfuentes",
-        title: "Turbidez sobre umbral por crecida", closure: "Atribuida a crecida por lluvia; laboratorio sin hallazgos." },
-      { id: "AL-0127", kind: "instrumental", inst: "sospechoso", level: null, param: "ph", station: "EM-02", value: null, det: 410, status: "descartada", assignee: "lmunoz",
-        title: "Deriva de pH en descarga", closure: "Deriva del sensor, recalibrado en terreno." }
+      { id: "AL-0131", kind: "ambiental", level: "naranja", param: "turb", station: "EM-04", value: 21.4, det: 286, status: "resuelta", assignee: "u-resp2",
+        title: "Ejercicio: turbidez sobre umbral por crecida", closure: "Ejercicio simulado: atribuida a crecida; laboratorio sin hallazgos." },
+      { id: "AL-0127", kind: "instrumental", inst: "sospechoso", level: null, param: "ph", station: "EM-02", value: null, det: 410, status: "descartada", assignee: "u-op2",
+        title: "Ejercicio: deriva de pH bajo la canaleta", closure: "Ejercicio simulado: deriva del sensor, recalibrado en terreno." }
     ],
     log: [
-      [2.6, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0142 (naranja) por manganeso en EM-03.", "", "AL-0142", "EM-03"],
-      [2.4, "paraya", "Alerta reconocida", "Reconocida desde sala de control.", "", "AL-0142", "EM-03"],
-      [2.2, "cperez", "Asignación", "Asignada a Valentina Rojas.", "Requiere criterio ambiental y contacto con laboratorio.", "AL-0142", "EM-03"],
-      [1.9, "vrojas", "Muestra solicitada", "Muestra de contraste en EM-03 (Mn, Cu, pH), prioridad alta, a laboratorio externo (ficticio).", "", "AL-0142", "EM-03"],
-      [3, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0141 (instrumental · sin datos) en EM-02.", "", "AL-0141", "EM-02"],
-      [2.8, "lmunoz", "Alerta reconocida", "Reconocida. Se despacha revisión de enlace.", "", "AL-0141", "EM-02"],
-      [18, "lmunoz", "Mantención", "EM-06 pasa a mantención programada.", "Recambio de batería.", "AL-0138", "EM-06"],
-      [170, "mfuentes", "Umbral modificado", "Umbral preventivo de manganeso: 0,12 → 0,10 mg/L (versión 3).", "Alinear con referencia interna (ilustrativa).", null, null],
-      [286, "sistema", "Alerta generada", "Alerta AL-0131 (naranja) por turbidez en EM-04.", "", "AL-0131", "EM-04"],
-      [270, "mfuentes", "Alerta resuelta", "Resuelta: crecida por lluvia, laboratorio sin hallazgos.", "Condición verificada: dos lecturas bajo umbral y laboratorio adjunto.", "AL-0131", "EM-04"]
+      ["2026-11-05T04:00:00-03:00", "fuente", "Contexto público", "Madrugada: derrame parcial de relaves en el sistema de transporte, sector Rápido RV4, con posible llegada al río Blanco. Posible causa: caída de un objeto en la canaleta. Codelco detiene la concentradora y el transporte de relaves y desvía aguas al embalse Piuquenitos.", "", null, "EM-02", "ed5"],
+      ["2026-11-05T10:00:00-03:00", "fuente", "Contexto público", "Esval cierra de forma preventiva su captación superficial del río Aconcagua y abastece Los Andes con fuentes subterráneas. La Junta de Vigilancia (primera sección) cierra compuertas. Hijuelas denuncia ante Salud y la DGA.", "", null, "EM-05", "ed5"],
+      ["2026-11-05T14:00:00-03:00", "fuente", "Contexto público", "La ministra del Medio Ambiente pide a la SMA fiscalizar; la SMA investiga en terreno.", "", null, null, "em5"],
+      ["2026-11-05T18:00:00-03:00", "fuente", "Contexto público", "La SMA exige en 2 días hábiles cronología, coordenadas, volumen, superficie afectada, caracterización y monitoreo de agua (pH y conductividad en línea), y en 5 días un informe técnico consolidado.", "", null, null, "rm5"],
+      ["2026-11-06T12:00:00-03:00", "fuente", "Contexto público", "En el Cogrid de Los Andes, la empresa informa entre 1 y 5 m³ de material llegado al río Blanco y monitoreos sin alteraciones significativas. Esval reanuda la captación.", "", null, "EM-03", "mch6"],
+      ["2026-11-07T12:00:00-03:00", "fuente", "Contexto público", "La Junta de Vigilancia del Aconcagua tampoco detecta alteraciones y valora el aviso oportuno que permitió cerrar compuertas.", "", null, null, "rm7"],
+      [2.6, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0142 (naranja) por manganeso en EM-03.", "", "AL-0142", "EM-03"],
+      [2.4, "u-op", "Alerta reconocida", "Reconocida desde sala de control.", "", "AL-0142", "EM-03"],
+      [2.2, "u-jefe", "Asignación", "Asignada al Responsable ambiental.", "Requiere criterio ambiental y contacto con laboratorio.", "AL-0142", "EM-03"],
+      [1.9, "u-resp", "Muestra solicitada", "Muestra de contraste en EM-03 (Mn, Cu, pH), prioridad alta, a laboratorio externo (demo).", "", "AL-0142", "EM-03"],
+      [3, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0141 (instrumental · sin datos) en EM-02.", "", "AL-0141", "EM-02"],
+      [2.8, "u-op2", "Alerta reconocida", "Reconocida. Se despacha revisión de enlace.", "", "AL-0141", "EM-02"],
+      [18, "u-op2", "Mantención", "EM-06 pasa a mantención programada.", "Recambio de batería.", "AL-0138", "EM-06"],
+      [170, "u-resp2", "Umbral modificado", "Umbral preventivo de manganeso: 0,12 → 0,10 mg/L (versión 3).", "Alinear con la referencia de agua potable NCh 409 (ilustrativo).", null, null],
+      [286, "sistema", "Alerta generada", "Ejercicio simulado: alerta AL-0131 (naranja) por turbidez en EM-04.", "", "AL-0131", "EM-04"],
+      [270, "u-resp2", "Alerta resuelta", "Resuelta: crecida, laboratorio sin hallazgos (ejercicio).", "Condición verificada: dos lecturas bajo umbral y laboratorio adjunto.", "AL-0131", "EM-04"]
     ],
-    labs: [{ id: "LAB-0091", alert: "AL-0142", station: "EM-03", params: ["mn", "cu", "ph"], priority: "Alta", owner: "t-lab", instr: "Muestra de contraste junto a la sonda.", status: "solicitada", t: 1.9, by: "vrojas" }],
-    actions: [{ id: "AC-0210", alert: "AL-0141", text: "Activar muestreo manual de respaldo en EM-02 cada 2 horas", owner: "lmunoz", due: -2, status: "pendiente", t: 2.7, by: "cperez" }],
+    labs: [{ id: "LAB-0091", alert: "AL-0142", station: "EM-03", params: ["mn", "cu", "ph"], priority: "Alta", owner: "t-lab", instr: "Muestra de contraste junto a la sonda.", status: "solicitada", t: 1.9, by: "u-resp" }],
+    actions: [{ id: "AC-0210", alert: "AL-0141", text: "Activar muestreo manual de respaldo en EM-02 cada 2 horas", owner: "u-op2", due: -2, status: "pendiente", t: 2.7, by: "u-jefe" }],
     reports: [
-      { id: "RPT-2026-11", title: "Informe mensual de monitoreo · noviembre 2026", status: "exportado", by: "vrojas", t: 380, approvedBy: "mfuentes" },
-      { id: "RPT-INC-0131", title: "Informe de alerta AL-0131 · turbidez por crecida", status: "aprobado", by: "jsoto", t: 250, approvedBy: "mfuentes", alert: "AL-0131" }
+      { id: "RPT-2026-11", title: "Informe mensual de monitoreo · noviembre 2026 (ejercicio)", status: "exportado", by: "u-resp", t: 380, approvedBy: "u-resp2" },
+      { id: "RPT-INC-0131", title: "Informe de alerta AL-0131 · turbidez por crecida (ejercicio)", status: "aprobado", by: "u-jefe", t: 250, approvedBy: "u-resp2", alert: "AL-0131" }
     ],
     thrVersions: [
-      { st: "*", param: "mn", v: 3, value: "máx. 0,10 mg/L", t: 170, by: "mfuentes", reason: "Alinear con referencia interna (ilustrativa)" },
-      { st: "*", param: "mn", v: 2, value: "máx. 0,12 mg/L", t: 2900, by: "mfuentes", reason: "Ajuste por línea de base estacional" },
-      { st: "*", param: "turb", v: 2, value: "máx. 25 NTU", t: 1500, by: "vrojas", reason: "Considerar deshielo" }
+      { st: "*", param: "mn", v: 3, value: "máx. 0,10 mg/L", t: 170, by: "u-resp2", reason: "Referencia de agua potable NCh 409 (ilustrativo)" },
+      { st: "*", param: "mn", v: 2, value: "máx. 0,12 mg/L", t: 2900, by: "u-resp2", reason: "Ajuste por línea de base estacional (ilustrativo)" },
+      { st: "*", param: "turb", v: 2, value: "máx. 25 NTU", t: 1500, by: "u-resp", reason: "Considerar deshielo (ilustrativo)" }
     ],
-    lastLab: { "EM-03": "Hace 14 días: Mn 0,041 mg/L, Cu 0,024 mg/L (laboratorio ficticio).", "EM-04": "Hace 12 días: turbidez 19 NTU durante crecida." }
+    lastLab: { "EM-03": "Dato público, no de este punto exacto: tras el derrame del 5 nov, la empresa, Esval y la Junta de Vigilancia informaron pH, conductividad, temperatura y apariencia en rangos habituales en los ríos Blanco y Aconcagua.", "EM-04": "Sin dato público de laboratorio para este punto." }
   };
 
-  /* ================== EMPRESA 2 · desierto ================== */
+  /* ================== CODELCO · DISTRITO NORTE / CHUQUICAMATA (contexto público real) ================== */
+  const SRC_CHQ = {
+    em19: { name: "Emol, 19 nov 2026", url: "https://www.emol.com/noticias/Economia/2026/11/19/1217584/sma-cargos-graves-codelco.html" },
+    em28: { name: "Emol, 28 nov 2026", url: "https://www.emol.com/noticias/Economia/2026/11/28/1218466/mina-chuquicamata-hitos-produccion-ciere.html" },
+    ene24: { name: "Energiminas, 23 ago 2024", url: "https://energiminas.com/2024/08/23/antofagasta-regulador-ambiental-chileno-formula-dos-cargos-graves-contra-codelco" },
+    red22: { name: "REDIMIN, 22 jun 2026", url: "https://www.redimin.cl/codelco-concreta-bombeo-de-agua-desalinizada-a-radomiro-tomic-y-activa-tramo-clave-del-sistema-hidrico-de-160-km" },
+    rm14: { name: "Reporte Minero, 14 ago 2026", url: "https://www.reporteminero.cl/noticia/noticias/2026/08/desaladora-punta-blanca-aguas-horizonte-chuquicamata-codelco" },
+    rm26: { name: "Reporte Minero, 26 jun 2026", url: "https://www.reporteminero.cl/noticia/noticias/2026/06/ucn-proyecto-anillo-aqua-loa-gestion-hidrica-rio-loa-antofagasta" },
+    sr23: { name: "Scientific Reports, 2023 (arsénico en Chile)", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC10333292" },
+    bcn: { name: "Ley Chile, humedal urbano Río Loa", url: "https://www.bcn.cl/leychile/navegar?idNorma=1213489" }
+  };
   const norte = {
     id: "norte",
-    name: "Minera Desierto Alto",
-    faena: "Faena Pampa Honda",
-    region: "Región de Antofagasta · desierto",
+    real: true,
+    name: "Codelco · Distrito Norte",
+    faena: "Chuquicamata y tranque Talabre",
+    region: "Región de Antofagasta · Calama",
     cuenca: "Río Loa",
     photo: "img/rajo-aereo.jpg",
-    tagline: "Faena en el desierto donde el agua es escasa y hay bofedales y comunidades.",
-    needs: ["Nivel de agua en bofedales y pozos", "Caudal mínimo del río", "Arsénico con fondo natural alto"],
-    module: { route: "pozos", name: "Pozos y bofedales" },
+    tagline: "Caso con contexto público real: agua subterránea junto al tranque Talabre, arsénico natural del Loa y llegada de agua desalada al distrito.",
+    needs: ["Agua subterránea y barrera hidráulica del tranque Talabre", "Nivel y caudal en el Loa y sus humedales", "Arsénico con fondo natural alto"],
+    module: { route: "pozos", name: "Pozos y agua subterránea",
+      lead: "En el desierto el agua es escasa y el riesgo está bajo tierra: se vigila cuánto se extrae, si cambia el nivel junto a los humedales y si hay señales de filtración del tranque Talabre. El arsénico del Loa tiene un fondo natural alto, por eso se compara con la línea base de cada punto y no solo con la norma." },
+    cutoff: CUTOFF,
+    sources: SRC_CHQ,
+    ctx: {
+      facts: [
+        ["22 pozos", "nuevos de extracción comprometidos para reforzar la barrera hidráulica de Talabre (hoy 17 de seguimiento), en un programa de cumplimiento de 24 meses", "em19"],
+        ["$66.915 mill.", "de inversión en el programa de cumplimiento del tranque Talabre aprobado por la SMA (ocho acciones)", "em19"],
+        ["840 L/s", "de agua desalada para el Distrito Norte (ampliable a 1.956 L/s) por 160 km de tubería, ya bombeada hasta Radomiro Tomic", "red22"],
+        ["1,2 mg/L", "de arsénico de origen natural en el río Salado al llegar al Loa, por el campo geotérmico El Tatio (estudio científico)", "sr23"]
+      ],
+      pending: [
+        "El 19 nov la SMA formuló dos cargos graves a la División Ministro Hales por material particulado (no por agua).",
+        "Codelco avanza con la desaladora Punta Blanca (99 %): faltan pruebas antes de operar en régimen.",
+        "Los sindicatos dicen que se les anunció un posible cierre del rajo y de la gerencia de lixiviación para 2028; Codelco dice que no hay decisiones inmediatas."
+      ],
+      pendingSrc: ["em19", "rm14", "em28"],
+      background: [
+        ["En agosto de 2024 la SMA formuló cargos por el tranque Talabre: no ejecutar un plan de contingencia ante la alteración progresiva de aguas subterráneas y depositar relaves con menos sólidos de lo exigido. Una denuncia de 2023 advertía filtraciones hacia el acuífero del Loa y Yalquincha.", "ene24"],
+        ["La UCN inició en 2026 el proyecto Aqua Loa (unos $660 millones, 3 años) para estudiar el acuífero y mejorar la calidad del agua superficial del Loa.", "rm26"]
+      ],
+      fit: "Aquí ConfIA apoya el seguimiento de la barrera hidráulica: nivel y conductividad en piezómetros, extracción por pozo y alertas que no se cierran sin evidencia."
+    },
     seed: 7711,
     params: {
       ph: { base: 7.9, sd: 0.05, thr: { min: 6.5, max: 8.5 }, warn: { min: 6.8, max: 8.3 }, source: "Sensor en línea" },
@@ -196,41 +267,36 @@
     },
     trib: null,
     stations: [
-      { id: "LO-01", name: "Loa alto", role: "Referencia aguas arriba", x: 880, y: 110, line: "main", km: 0, battery: 90, signal: "Buena", lastCal: 15, params: ["ph", "cond", "turb", "caudal", "temp", "as"], mult: { as: 0.9 } },
-      { id: "LO-02", name: "Bajo captación C-1", role: "Control aguas abajo de la captación", x: 720, y: 230, line: "main", km: 9, battery: 84, signal: "Buena", lastCal: 11, params: ["ph", "cond", "turb", "caudal", "temp", "as"], mult: { cond: 1.05 } },
-      { id: "LO-03", name: "Bofedal Ojo de Agua", role: "Control del humedal", x: 650, y: 300, line: "main", km: 14, battery: 79, signal: "Buena", lastCal: 40, params: ["ph", "cond", "turb", "caudal", "temp", "as"], mult: { caudal: 0.95, as: 1.05 }, flat: { as: 10 } },
-      { id: "PZ-03", name: "Piezómetro bofedal", role: "Nivel de agua bajo el bofedal", x: 590, y: 245, line: "none", km: null, battery: 88, signal: "Buena", lastCal: 20, params: ["nivel", "cond", "temp"], mult: { cond: 0.9, temp: 1 } },
-      { id: "PZ-04", name: "Piezómetro control", role: "Nivel de agua de referencia", x: 500, y: 305, line: "none", km: null, battery: 93, signal: "Buena", lastCal: 20, params: ["nivel", "cond", "temp"], mult: { nivel: 1.15, cond: 0.95 } },
-      { id: "LO-04", name: "Loa medio", role: "Control en bocatoma de riego", x: 380, y: 420, line: "main", km: 34, battery: 86, signal: "Buena", lastCal: 8, params: ["ph", "cond", "turb", "caudal", "temp", "as"], mult: { cond: 1.12, as: 1.1, caudal: 0.9 } }
+      { id: "LO-01", name: "Loa alto", role: "Referencia aguas arriba (ubicación ilustrativa)", x: 880, y: 110, line: "main", km: 0, battery: 90, signal: "Buena", lastCal: 15, params: ["ph", "cond", "turb", "caudal", "temp", "as"], mult: { as: 0.9 } },
+      { id: "LO-02", name: "Loa bajo captación", role: "Control aguas abajo de una captación (ilustrativo)", x: 720, y: 230, line: "main", km: 9, battery: 84, signal: "Buena", lastCal: 11, params: ["ph", "cond", "turb", "caudal", "temp", "as"], mult: { cond: 1.05 } },
+      { id: "LO-03", name: "Humedal del Loa", role: "Control del humedal (ilustrativo)", x: 650, y: 300, line: "main", km: 14, battery: 79, signal: "Buena", lastCal: 40, params: ["ph", "cond", "turb", "caudal", "temp", "as"], mult: { caudal: 0.95, as: 1.05 }, flat: { as: 10 } },
+      { id: "PZ-03", name: "Piezómetro del humedal", role: "Nivel de agua bajo el humedal, cerca de los pozos (ilustrativo)", x: 590, y: 245, line: "none", km: null, battery: 88, signal: "Buena", lastCal: 20, params: ["nivel", "cond", "temp"], mult: { cond: 0.9, temp: 1 } },
+      { id: "PZ-04", name: "Piezómetro de control", role: "Nivel de agua de referencia (ilustrativo)", x: 500, y: 305, line: "none", km: null, battery: 93, signal: "Buena", lastCal: 20, params: ["nivel", "cond", "temp"], mult: { nivel: 1.15, cond: 0.95 } },
+      { id: "LO-04", name: "Loa en Calama", role: "Control antes del humedal urbano y el riego", x: 380, y: 420, line: "main", km: 34, battery: 86, signal: "Buena", lastCal: 8, params: ["ph", "cond", "turb", "caudal", "temp", "as"], mult: { cond: 1.12, as: 1.1, caudal: 0.9 } }
     ],
     receptors: [
-      { id: "R-BOF", type: "Humedal protegido", name: "Bofedal Ojo de Agua (ficticio)", x: 615, y: 285, line: "main", km: 14.5, pop: null, use: "Ecosistema y pastoreo", contact: "Comité de seguimiento ambiental (ficticio)" },
-      { id: "R-COM", type: "Vertiente de comunidad", name: "Comunidad atacameña Lickan (ficticia)", x: 540, y: 375, line: "main", km: 22, pop: 260, use: "Consumo y ganadería", contact: "Dirigencia de la comunidad (ficticia)" },
-      { id: "R-AGR", type: "Bocatoma agrícola", name: "Canal Valle del Loa (ficticio)", x: 300, y: 465, line: "main", km: 41, pop: null, use: "Riego de alfalfa y hortalizas", contact: "Junta de vigilancia (ficticia)" }
+      { id: "R-BOF", type: "Humedal (ubicación ilustrativa)", name: "Humedal del Loa aguas arriba de Calama", x: 615, y: 285, line: "main", km: 14.5, pop: null, use: "Ecosistema", contact: "Equipo ambiental" },
+      { id: "R-COM", type: "Acuífero protegido (ubicación ilustrativa)", name: "Acuífero de Yalquincha", x: 540, y: 375, line: "main", km: 22, pop: null, use: "Agua subterránea protegida. Una denuncia de 2023 advirtió riesgo por filtraciones de Talabre (fuente pública).", contact: "DGA" },
+      { id: "R-AGR", type: "Humedal urbano y riego (ubicación ilustrativa)", name: "Humedal urbano Río Loa y riego de Calama", x: 300, y: 465, line: "main", km: 41, pop: null, use: "Humedal urbano reconocido a solicitud municipal y riego agrícola", contact: "Municipalidad y regantes" }
     ],
     facilities: [
-      { id: "OP", name: "Operación minera (rajo y planta)", x: 930, y: 230, type: "operacion" },
-      { id: "P-1", name: "Pozo de extracción P-1", x: 790, y: 270, type: "pozo" },
-      { id: "P-2", name: "Pozo de extracción P-2", x: 840, y: 315, type: "pozo" },
-      { id: "P-3", name: "Pozo de extracción P-3 (detenido)", x: 735, y: 340, type: "pozo", off: true }
+      { id: "OP", name: "Chuquicamata (mina subterránea y plantas)", x: 930, y: 230, type: "operacion" },
+      { id: "P-1", name: "Pozo de barrera P-1 (ilustrativo)", x: 790, y: 270, type: "pozo" },
+      { id: "P-2", name: "Pozo de barrera P-2 (ilustrativo)", x: 840, y: 315, type: "pozo" },
+      { id: "P-3", name: "Pozo de barrera P-3, detenido (ilustrativo)", x: 735, y: 340, type: "pozo", off: true }
     ],
     map: {
       terrain: ["#e2e0d2", "#ebe9dd", "#f1f0e8"], relief: "Desierto de Atacama",
       main: [[930, 40], [880, 110], [800, 160], [720, 230], [650, 300], [560, 350], [470, 380], [380, 420], [300, 465], [200, 520], [90, 580], [10, 610]],
       trib: null, dry: [[700, 600], [640, 480], [560, 350]],
-      labels: [["Río Loa", 430, 385, -22], ["Quebrada seca", 650, 520, -60]],
+      labels: [["Río Loa", 430, 385, -22], ["Río Salado (arsénico natural)", 650, 520, -60]],
       areas: [
-        { d: "M170,90 C240,60 380,70 430,120 C460,160 420,220 330,230 C240,240 160,200 150,150 Z", fill: "#eef0ee", stroke: "#cfd6c4", label: "Salar (ilustrativo)", lx: 230, ly: 160 },
+        { d: "M170,90 C240,60 380,70 430,120 C460,160 420,220 330,230 C240,240 160,200 150,150 Z", fill: "#eef0ee", stroke: "#cfd6c4", label: "Tranque Talabre (ilustrativo)", lx: 200, ly: 160 },
         { d: "M560,255 C590,235 650,250 670,275 C680,300 640,320 600,312 C570,305 550,280 560,255 Z", fill: "#cfe0b4", stroke: "#a2b568", label: "", lx: 0, ly: 0 }
       ]
     },
-    people: [
-      { id: "fmamani", name: "Francisca Mamani", role: "resp", title: "Encargada de medio ambiente" },
-      { id: "rcortes", name: "Rodrigo Cortés", role: "jefe", title: "Jefe de turno de operaciones" },
-      { id: "dtapia", name: "Daniela Tapia", role: "operador", title: "Operadora de sala de control" },
-      { id: "ivega", name: "Ignacio Vega", role: "operador", title: "Técnico hidrogeólogo de terreno" }
-    ],
-    teams: [{ id: "t-hidro", name: "Equipo de hidrogeología" }, { id: "t-lab", name: "Laboratorio externo (ficticio)" }],
+    people: DEMO_PEOPLE("Técnico hidrogeólogo de terreno (usuario demo)"),
+    teams: [{ id: "t-hidro", name: "Equipo de hidrogeología (demo)" }, { id: "t-lab", name: "Laboratorio externo (demo)" }],
     bump(st, p, h) {
       if (st === "PZ-03" && p === "nivel" && h <= 120) return 0.52 * Math.pow((120 - h) / 120, 1.2);
       if (st === "PZ-03" && p === "cond" && h <= 120) return 600 * ((120 - h) / 120);
@@ -246,60 +312,92 @@
       return 0;
     },
     alerts: [
-      { id: "AL-0311", kind: "ambiental", level: "naranja", param: "nivel", station: "PZ-03", value: "latest", det: 9, status: "asignada", assignee: "fmamani",
-        title: "Baja sostenida del nivel de agua bajo el bofedal",
-        summary: "El nivel freático en el piezómetro del bofedal bajó unos 50 cm en 5 días y supera el nivel de activación preventivo (2,90 m, ilustrativo). El piezómetro de control (PZ-04) se mantiene estable, lo que apunta a un efecto local y no regional.",
-        recommendation: "Revisar los caudales extraídos en P-1 y P-2 en los últimos 5 días. Verificar el piezómetro en terreno (medición manual con sonda). Evaluar reducir extracción preventivamente según el plan de alerta temprana.",
-        confidence: "Media-alta: tendencia continua en 5 días y piezómetro de control estable." },
+      { id: "AL-0311", kind: "ambiental", level: "naranja", param: "nivel", station: "PZ-03", value: "latest", det: 9, status: "asignada", assignee: "u-resp",
+        title: "Ejercicio: baja sostenida del nivel de agua bajo el humedal",
+        summary: "Ejercicio simulado, no es un hecho real ni una medición de Codelco. En la serie simulada el nivel freático bajó unos 50 cm en 5 días y supera el nivel de activación preventivo (2,90 m, ilustrativo), con la conductividad al alza. El piezómetro de control (PZ-04) se mantiene estable, lo que apunta a un efecto local.",
+        recommendation: "Revisar los caudales extraídos en P-1 y P-2 en los últimos 5 días. Medir a mano con sonda en terreno. Contrastar con el plan de seguimiento de la barrera hidráulica.",
+        confidence: "Ejercicio simulado: tendencia continua en 5 días y piezómetro de control estable." },
       { id: "AL-0310", kind: "instrumental", inst: "sospechoso", level: null, param: "as", station: "LO-03", value: "latest", det: 6, status: "nueva", assignee: null,
-        title: "Analizador de arsénico entrega un valor fijo en el bofedal",
-        summary: "El analizador de arsénico de LO-03 entrega exactamente el mismo valor desde hace 10 horas. Un valor que no varía nada suele indicar una falla del equipo, así que esta lectura no debe usarse para decidir.",
+        title: "Ejercicio: analizador de arsénico entrega un valor fijo en el humedal",
+        summary: "Ejercicio simulado. El analizador de arsénico de LO-03 entrega exactamente el mismo valor desde hace 10 horas. Un valor que no varía nada suele indicar una falla del equipo, así que esta lectura no debe usarse para decidir.",
         recommendation: "Revisar el analizador y tomar muestra manual de arsénico para laboratorio.",
         confidence: "Alta: el patrón es típico de falla de instrumento." },
       { id: "AL-0309", kind: "ambiental", level: "amarillo", param: "caudal", station: "LO-02", value: "latest", det: 14, status: "reconocida", assignee: null,
-        title: "Caudal bajo el nivel de advertencia aguas abajo de la captación",
-        summary: "El caudal en LO-02 bajó de forma gradual en 3 días y está bajo el nivel de advertencia (0,48 m³/s, ilustrativo). La referencia aguas arriba no muestra la misma baja.",
-        recommendation: "Contrastar con el caudal captado en C-1 y con la estación de aforo pública más cercana. Mantener seguimiento cada 2 horas.",
+        title: "Ejercicio: caudal del Loa bajo el nivel de advertencia",
+        summary: "Ejercicio simulado. El caudal en LO-02 bajó de forma gradual en 3 días y está bajo el nivel de advertencia (0,48 m³/s, ilustrativo). La referencia aguas arriba no muestra la misma baja.",
+        recommendation: "Contrastar con el caudal captado y con la estación pública de la DGA más cercana. Seguimiento cada 2 horas.",
         confidence: "Media: depende de la curva de aforo del punto." },
-      { id: "AL-0302", kind: "ambiental", level: "amarillo", param: "as", station: "LO-04", value: 0.131, det: 355, status: "resuelta", assignee: "fmamani",
-        title: "Arsénico sobre advertencia en Loa medio", closure: "Dentro del fondo natural histórico; laboratorio confirmó 0,118 mg/L." }
+      { id: "AL-0302", kind: "ambiental", level: "amarillo", param: "as", station: "LO-04", value: 0.131, det: 355, status: "resuelta", assignee: "u-resp",
+        title: "Ejercicio: arsénico sobre advertencia en el Loa en Calama", closure: "Ejercicio simulado: dentro del fondo natural histórico del Loa." }
     ],
     log: [
-      [9, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0311 (naranja) por nivel freático en PZ-03.", "", "AL-0311", "PZ-03"],
-      [8.5, "rcortes", "Alerta reconocida", "Reconocida en cambio de turno.", "", "AL-0311", "PZ-03"],
-      [8.2, "rcortes", "Asignación", "Asignada a Francisca Mamani.", "Involucra plan de alerta temprana del bofedal.", "AL-0311", "PZ-03"],
-      [14, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0309 (amarillo) por caudal en LO-02.", "", "AL-0309", "LO-02"],
-      [13, "dtapia", "Alerta reconocida", "Reconocida.", "", "AL-0309", "LO-02"],
-      [6, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0310 (instrumental · valor sospechoso) en LO-03.", "", "AL-0310", "LO-03"],
-      [355, "sistema", "Alerta generada", "Alerta AL-0302 (amarillo) por arsénico en LO-04.", "", "AL-0302", "LO-04"],
-      [330, "fmamani", "Alerta resuelta", "Resuelta: dentro del fondo natural histórico.", "Condición verificada: laboratorio 0,118 mg/L adjunto.", "AL-0302", "LO-04"]
+      ["2026-06-22T12:00:00-04:00", "fuente", "Contexto público", "Codelco bombea agua desalada hasta Radomiro Tomic: 840 L/s iniciales (hasta 1.956 L/s), más de 160 km y 3.000 m de altura, inversión sobre US$1.000 millones. Abastecerá a Radomiro Tomic, Chuquicamata y Ministro Hales.", "", null, null, "red22"],
+      ["2026-06-26T12:00:00-04:00", "fuente", "Contexto público", "La UCN lanza el proyecto Aqua Loa para estudiar el acuífero del río Loa y mejorar la calidad de sus aguas superficiales.", "", null, "LO-04", "rm26"],
+      ["2026-08-14T12:00:00-04:00", "fuente", "Contexto público", "La desaladora Punta Blanca llega a 99 % de avance; en julio hizo su primera entrega de agua a Chuquicamata.", "", null, null, "rm14"],
+      ["2026-11-19T12:00:00-03:00", "fuente", "Contexto público", "La SMA formula dos cargos graves a la División Ministro Hales por material particulado. La nota recuerda el programa de cumplimiento por el tranque Talabre: 22 pozos nuevos para la barrera hidráulica (hoy 17 de seguimiento), preclasificación de relaves y pruebas de captura de agua, con $66.915 millones en 24 meses.", "", null, "PZ-03", "em19"],
+      ["2026-11-28T12:00:00-03:00", "fuente", "Contexto público", "Chuquicamata baja su producción 12,4 % entre enero y septiembre; sindicatos hablan de un posible cierre del rajo en 2028 y Codelco dice que no hay decisiones inmediatas.", "", null, null, "em28"],
+      [9, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0311 (naranja) por nivel freático en PZ-03.", "", "AL-0311", "PZ-03"],
+      [8.5, "u-jefe", "Alerta reconocida", "Reconocida en cambio de turno.", "", "AL-0311", "PZ-03"],
+      [8.2, "u-jefe", "Asignación", "Asignada al Responsable ambiental.", "Involucra el seguimiento de la barrera hidráulica.", "AL-0311", "PZ-03"],
+      [14, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0309 (amarillo) por caudal en LO-02.", "", "AL-0309", "LO-02"],
+      [13, "u-op", "Alerta reconocida", "Reconocida.", "", "AL-0309", "LO-02"],
+      [6, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0310 (instrumental · valor sospechoso) en LO-03.", "", "AL-0310", "LO-03"],
+      [355, "sistema", "Alerta generada", "Ejercicio simulado: alerta AL-0302 (amarillo) por arsénico en LO-04.", "", "AL-0302", "LO-04"],
+      [330, "u-resp", "Alerta resuelta", "Resuelta: dentro del fondo natural histórico (ejercicio).", "Condición verificada: laboratorio adjunto (ejercicio).", "AL-0302", "LO-04"]
     ],
     labs: [],
-    actions: [{ id: "AC-0120", alert: "AL-0311", text: "Medición manual con sonda en PZ-03 y PZ-04", owner: "ivega", due: 3, status: "pendiente", t: 8, by: "fmamani" }],
-    reports: [{ id: "RPT-2026-11", title: "Informe mensual de pozos y bofedales · noviembre 2026", status: "exportado", by: "fmamani", t: 380, approvedBy: "fmamani" }],
+    actions: [{ id: "AC-0120", alert: "AL-0311", text: "Medición manual con sonda en PZ-03 y PZ-04", owner: "u-op2", due: 3, status: "pendiente", t: 8, by: "u-resp" }],
+    reports: [{ id: "RPT-2026-11", title: "Informe mensual de pozos y agua subterránea · noviembre 2026 (ejercicio)", status: "exportado", by: "u-resp", t: 380, approvedBy: "u-resp2" }],
     thrVersions: [
-      { st: "PZ-03", param: "nivel", v: 2, value: "máx. 2,90 m", t: 2200, by: "fmamani", reason: "Actualización del plan de alerta temprana (ilustrativo)" },
-      { st: "*", param: "as", v: 1, value: "máx. 0,15 mg/L", t: 4000, by: "fmamani", reason: "Configuración inicial según fondo natural" }
+      { st: "PZ-03", param: "nivel", v: 2, value: "máx. 2,90 m", t: 2200, by: "u-resp", reason: "Nivel de activación preventivo (ilustrativo)" },
+      { st: "*", param: "as", v: 1, value: "máx. 0,15 mg/L", t: 4000, by: "u-resp", reason: "Referencia según fondo natural del Loa (ilustrativo, no es norma)" }
     ],
     wells: [
-      { id: "P-1", name: "Pozo P-1", rate: 38.2, auth: 40, state: "Operando" },
-      { id: "P-2", name: "Pozo P-2", rate: 41.6, auth: 42, state: "Operando" },
-      { id: "P-3", name: "Pozo P-3", rate: 0, auth: 35, state: "Detenido por mantención" }
+      { id: "P-1", name: "Pozo de barrera P-1 (ilustrativo)", rate: 38.2, auth: 40, state: "Operando" },
+      { id: "P-2", name: "Pozo de barrera P-2 (ilustrativo)", rate: 41.6, auth: 42, state: "Operando" },
+      { id: "P-3", name: "Pozo de barrera P-3 (ilustrativo)", rate: 0, auth: 35, state: "Detenido por mantención" }
     ],
-    lastLab: { "LO-03": "Hace 9 días: As 0,091 mg/L (laboratorio ficticio).", "LO-04": "Hace 15 días: As 0,118 mg/L." }
+    lastLab: { "LO-03": "Sin dato público para este punto.", "LO-04": "Dato público de contexto: el arsénico del Loa es sobre todo natural; el río Salado llega con unos 1,2 mg/L y la desembocadura ronda 0,1 mg/L (Scientific Reports, 2023)." }
   };
 
-  /* ================== EMPRESA 3 · valle central con tranque ================== */
+  /* ================== MINERA LOS PELAMBRES · TRANQUE EL MAURO (contexto público real) ================== */
+  const SRC_MLP = {
+    rm23: { name: "Reporte Minero, 23 jul 2026 (SMA)", url: "https://www.reporteminero.cl/noticia/noticias/2026/07/sma-investigacion-contingencia-minera-los-pelambres-estero-pupio" },
+    rm24: { name: "Reporte Minero, 24 jul 2026", url: "https://www.reporteminero.cl/noticia/noticias/2026/07/minera-los-pelambres-tranque-el-mauro-lluvias-coquimbo" },
+    sg24: { name: "Reporte Minero, 24 jul 2026 (Sernageomin)", url: "https://www.reporteminero.cl/noticia/noticias/2026/07/sernageomin-detalla-desbordes-y-alertas-operativas-en-relaves-de-coquimbo-y-ohiggins-tras-sistema-frontal" },
+    cam7: { name: "Cámara de Diputados, 7 oct 2026", url: "https://www.camara.cl/cms/2026/10/07/diputados-analizan-efectos-de-rebalse-de-relave-minero/" },
+    rm16: { name: "Reporte Minero, 16 mar 2026", url: "https://www.reporteminero.cl/noticia/responsabilidad-social/2026/03/los-pelambres-junta-vigilancia-confirman-calidad-agua-choapa" }
+  };
   const sur = {
     id: "sur",
-    name: "Minera Valle Verde",
-    faena: "Faena Quebrada Honda",
-    region: "Región de O'Higgins · valle central",
-    cuenca: "Río Cachapoal",
-    photo: "img/rio.jpg",
-    tagline: "Faena con tranque de relaves en un valle agrícola con lluvias de invierno.",
-    needs: ["Tranque de relaves y sus drenes", "Turbidez después de lluvias", "Sulfato y pH (drenaje ácido)"],
-    module: { route: "tranque", name: "Tranque y lluvias" },
+    real: true,
+    name: "Minera Los Pelambres",
+    faena: "Tranque El Mauro",
+    region: "Región de Coquimbo · Los Vilos (Caimanes)",
+    cuenca: "Estero Pupío",
+    photo: "img/cordillera-faena.jpg",
+    tagline: "Caso con contexto público real: rebalse de piscinas de drenaje del tranque El Mauro hacia el estero Pupío durante el temporal de julio de 2026.",
+    needs: ["Tranque de relaves, drenes y piscinas colectoras", "Turbidez y caudal después de lluvias", "Sulfato y pH (drenaje ácido)"],
+    module: { route: "tranque", name: "Tranque El Mauro y lluvias",
+      lead: "Lo crítico es el tranque de relaves: después de cada lluvia se revisan los drenes y piscinas colectoras, el sulfato y la turbidez aguas abajo, y se hace la inspección post-lluvia. Diciembre es seco en el Choapa, así que las lluvias y alertas de esta página son un ejercicio que repite, a menor escala, el temporal de julio." },
+    rainNote: "Ejercicio: lluvia simulada, unas seis veces menor que el temporal real del 16 al 21 de julio (362 mm en Caimanes).",
+    cutoff: CUTOFF,
+    sources: SRC_MLP,
+    ctx: {
+      facts: [
+        ["362 mm", "de lluvia en Caimanes entre el 16 y el 21 de julio, más del doble de lo que llueve en un año normal (media de 162 mm)", "cam7"],
+        ["2 piscinas", "de drenaje aguas abajo del muro evacuadas; parte del agua llegó al estero Pupío. Las bombas de recirculación se dañaron", "rm24"],
+        ["Sin exceso", "de contaminantes químicos sobre la norma de consumo humano en el muestreo final, según lo expuesto en la Cámara", "cam7"],
+        ["16 · 17 · 8", "puntos de agua superficial, agua subterránea y sedimentos del programa de seguimiento con la Junta de Vigilancia del Choapa (desde 2011)", "rm16"]
+      ],
+      pending: [
+        "La investigación de la SMA por la evacuación hacia el estero Pupío no informa sanciones ni plazos públicos.",
+        "Diputados pidieron revisar las medidas de prevención porque hay una escuela básica cerca del relave."
+      ],
+      pendingSrc: ["rm23", "cam7"],
+      background: [["En marzo de 2026 la empresa y la Junta de Vigilancia del Río Choapa presentaron 14 años de monitoreo y describieron la calidad del agua de la provincia como estable.", "rm16"]],
+      fit: "Aquí ConfIA apoya el protocolo de lluvia: pluviómetro, drenes y piscinas, inspección post-lluvia registrada y alertas aguas abajo con borrador de reporte."
+    },
     seed: 4242,
     params: {
       ph: { base: 7.3, sd: 0.06, thr: { min: 6.5, max: 8.5 }, warn: { min: 6.8, max: 8.2 }, source: "Sensor en línea" },
@@ -309,41 +407,36 @@
       temp: { base: 10.5, sd: 0.3, thr: { max: 20 }, warn: { max: 17 }, source: "Sensor en línea" },
       so4: { base: 120, sd: 6, thr: { max: 500 }, warn: { max: 350 }, source: "Analizador en línea + laboratorio" }
     },
-    trib: { len: 6, joinKm: 14, name: "Estero Los Maquis" },
+    trib: { len: 6, joinKm: 14, name: "Quebrada de drenaje (ilustrativa)" },
     stations: [
-      { id: "VV-01", name: "Cachapoal alto", role: "Referencia aguas arriba", x: 900, y: 220, line: "main", km: 0, battery: 91, signal: "Buena", lastCal: 10, mult: {} },
-      { id: "VV-02", name: "Drenes del tranque", role: "Colector de drenaje del muro", x: 632, y: 140, line: "trib", km: 1, battery: 87, signal: "Buena", lastCal: 7, mult: { cond: 1.6, so4: 1, caudal: 0.02, turb: 0.4 } },
-      { id: "VV-03", name: "Los Maquis bajo tranque", role: "Control aguas abajo del tranque", x: 604, y: 205, line: "trib", km: 4.5, battery: 80, signal: "Buena", lastCal: 25, mult: { cond: 1.15, so4: 1.1, caudal: 0.12 } },
-      { id: "VV-04", name: "Cachapoal medio", role: "Control después de la confluencia", x: 400, y: 300, line: "main", km: 22, battery: 85, signal: "Buena", lastCal: 13, mult: { turb: 1.2, caudal: 1.15 } },
-      { id: "VV-05", name: "Bocatoma canal", role: "Control en bocatoma de riego", x: 230, y: 334, line: "main", km: 31, battery: 12, signal: "Sin señal", lastCal: 33, mult: { turb: 1.3, caudal: 1.2 }, nullAll: 9 }
+      { id: "VV-01", name: "Pupío alto", role: "Referencia aguas arriba (ilustrativo)", x: 900, y: 220, line: "main", km: 0, battery: 91, signal: "Buena", lastCal: 10, mult: {} },
+      { id: "VV-02", name: "Piscinas colectoras de drenes", role: "Drenaje al pie del muro (ilustrativo)", x: 632, y: 140, line: "trib", km: 1, battery: 87, signal: "Buena", lastCal: 7, mult: { cond: 1.6, so4: 1, caudal: 0.02, turb: 0.4 } },
+      { id: "VV-03", name: "Quebrada bajo el muro", role: "Control aguas abajo de las piscinas (ilustrativo)", x: 604, y: 205, line: "trib", km: 4.5, battery: 80, signal: "Buena", lastCal: 25, mult: { cond: 1.15, so4: 1.1, caudal: 0.12 } },
+      { id: "VV-04", name: "Estero Pupío medio", role: "Control después de la confluencia (ilustrativo)", x: 400, y: 300, line: "main", km: 22, battery: 85, signal: "Buena", lastCal: 13, mult: { turb: 1.2, caudal: 1.15 } },
+      { id: "VV-05", name: "Pupío hacia Caimanes", role: "Control antes de los usos de Caimanes (ilustrativo)", x: 230, y: 334, line: "main", km: 31, battery: 12, signal: "Sin señal", lastCal: 33, mult: { turb: 1.3, caudal: 1.2 }, nullAll: 9 }
     ],
     receptors: [
-      { id: "R-APR", type: "Captación de agua potable rural", name: "APR Los Maquis (ficticia)", x: 572, y: 252, line: "trib", km: 5.6, pop: 1400, use: "Consumo humano", contact: "Comité APR (ficticio)" },
-      { id: "R-CAN", type: "Bocatoma de canal de riego", name: "Canal Las Viñas (ficticio)", x: 214, y: 352, line: "main", km: 31.6, pop: null, use: "Riego de viñas y frutales", contact: "Asociación de canalistas (ficticia)" },
-      { id: "R-URB", type: "Toma de agua potable urbana", name: "Toma urbana Río Abajo (ilustrativa)", x: 90, y: 362, line: "main", km: 52, pop: 60000, use: "Consumo humano con planta de tratamiento", contact: "Sanitaria (contacto ficticio)" }
+      { id: "R-APR", type: "Comunidad cercana (ubicación ilustrativa)", name: "Pupío", x: 572, y: 252, line: "trib", km: 5.6, pop: null, use: "Comunidad mencionada como afectada por el rebalse de julio (fuente pública)", contact: "Dirigentes y municipio de Los Vilos" },
+      { id: "R-CAN", type: "Comunidad y riego (ubicación ilustrativa)", name: "Caimanes", x: 214, y: 352, line: "main", km: 31.6, pop: null, use: "Consumo y riego; a unos 12 km del tranque según la Cámara", contact: "Dirigentes y municipio de Los Vilos" },
+      { id: "R-URB", type: "Establecimiento educacional (ubicación ilustrativa)", name: "Escuela básica cercana al relave", x: 90, y: 362, line: "main", km: 52, pop: null, use: "Mencionada por diputados el 7 oct al pedir medidas de prevención", contact: "Sostenedor y municipio" }
     ],
     facilities: [
-      { id: "OP", name: "Planta concentradora", x: 820, y: 95, type: "operacion" },
-      { id: "TR", name: "Tranque de relaves (muro)", x: 645, y: 112, type: "tranque" },
-      { id: "PLU", name: "Pluviómetro de la faena", x: 760, y: 160, type: "instalacion" }
+      { id: "OP", name: "Llegada del relaveducto desde la concentradora (ilustrativo)", x: 820, y: 95, type: "operacion" },
+      { id: "TR", name: "Muro del tranque El Mauro (ubicación ilustrativa)", x: 645, y: 112, type: "tranque" },
+      { id: "PLU", name: "Pluviómetro (ejercicio)", x: 760, y: 160, type: "instalacion" }
     ],
     map: {
-      terrain: ["#dde2d2", "#e7ebdf", "#eef2e8"], relief: "Valle central",
+      terrain: ["#dde2d2", "#e7ebdf", "#eef2e8"], relief: "Valle de Pupío",
       main: [[990, 190], [900, 220], [800, 240], [700, 250], [600, 262], [560, 270], [480, 290], [400, 300], [300, 320], [230, 334], [150, 350], [90, 362], [10, 380]],
       trib: [[640, 112], [632, 140], [618, 175], [604, 205], [585, 240], [560, 270]],
-      labels: [["Río Cachapoal", 330, 300, -10], ["Estero Los Maquis", 560, 180, -70]],
+      labels: [["Estero Pupío", 330, 300, -10], ["Quebrada de drenaje", 560, 180, -70]],
       areas: [
-        { d: "M555,28 L725,28 L735,95 L645,112 L560,92 Z", fill: "#c9cfc7", stroke: "#8f9a92", label: "Tranque de relaves (ilustrativo)", lx: 575, ly: 60 },
-        { d: "M60,420 L520,420 L540,600 L40,600 Z", fill: "url(#fields)", stroke: "none", label: "Valle agrícola (ilustrativo)", lx: 90, ly: 450 }
+        { d: "M555,28 L725,28 L735,95 L645,112 L560,92 Z", fill: "#c9cfc7", stroke: "#8f9a92", label: "Tranque El Mauro (ilustrativo)", lx: 575, ly: 60 },
+        { d: "M60,420 L520,420 L540,600 L40,600 Z", fill: "url(#fields)", stroke: "none", label: "Valle de Pupío y Caimanes (ilustrativo)", lx: 90, ly: 450 }
       ]
     },
-    people: [
-      { id: "asilva", name: "Andrea Silva", role: "resp", title: "Jefa de medio ambiente" },
-      { id: "fmorales", name: "Felipe Morales", role: "jefe", title: "Jefe de turno de planta y tranque" },
-      { id: "crivas", name: "Constanza Rivas", role: "operador", title: "Operadora de tranque" },
-      { id: "tnunez", name: "Tomás Núñez", role: "operador", title: "Técnico de instrumentación" }
-    ],
-    teams: [{ id: "t-inst", name: "Equipo de instrumentación" }, { id: "t-geo", name: "Equipo geotécnico del tranque" }, { id: "t-lab", name: "Laboratorio externo (ficticio)" }],
+    people: DEMO_PEOPLE("Operador de tranque (usuario demo)"),
+    teams: [{ id: "t-inst", name: "Equipo de instrumentación (demo)" }, { id: "t-geo", name: "Equipo geotécnico del tranque (demo)" }, { id: "t-lab", name: "Laboratorio externo (demo)" }],
     bump(st, p, h) {
       if (p === "turb" && st === "VV-03" && h <= 30) return 75 * gaussBell(h, 12, 7);
       if (p === "turb" && st === "VV-04" && h <= 24) return 70 * gaussBell(h, 6, 6);
@@ -361,48 +454,53 @@
     },
     alerts: [
       { id: "AL-0521", kind: "ambiental", level: "naranja", param: "turb", station: "VV-04", value: "latest", det: 9, status: "reconocida", assignee: null,
-        title: "Turbidez sobre umbral en Cachapoal medio después de la lluvia",
-        summary: "La turbidez en VV-04 supera el umbral preventivo (50 NTU, ilustrativo) tras unos 60 mm de lluvia en la faena. La referencia aguas arriba (VV-01) subió mucho menos, por lo que parte del aporte podría venir del Estero Los Maquis.",
-        recommendation: "Contrastar con VV-03 y con la inspección post-lluvia del tranque. Tomar muestra en VV-04 para sólidos suspendidos y metales. Evaluar aviso preventivo al Canal Las Viñas.",
-        confidence: "Media: la lluvia explica parte del alza, falta separar el aporte del estero." },
-      { id: "AL-0520", kind: "ambiental", level: "amarillo", param: "so4", station: "VV-02", value: "latest", det: 12, status: "asignada", assignee: "asilva",
-        title: "Sulfato al alza en los drenes del tranque",
-        summary: "El sulfato en el colector de drenes subió de forma sostenida desde la lluvia y pasó el nivel de advertencia (350 mg/L, ilustrativo). El pH bajó levemente en el mismo punto, algo que conviene vigilar como posible señal temprana de drenaje ácido.",
-        recommendation: "Muestra a laboratorio (sulfato, pH, metales disueltos). Revisar caudal de drenes y piezómetros del muro con el equipo geotécnico.",
-        confidence: "Media: tendencia clara, pero puede ser lavado transitorio por la lluvia." },
+        title: "Ejercicio: turbidez sobre umbral en el Pupío después de la lluvia",
+        summary: "Ejercicio simulado, no es un hecho real ni una medición de Los Pelambres. La turbidez en VV-04 supera el umbral preventivo (50 NTU, ilustrativo) tras unos 60 mm de lluvia simulada. La referencia aguas arriba (VV-01) subió mucho menos, por lo que parte del aporte podría venir de la quebrada de drenaje.",
+        recommendation: "Contrastar con VV-03 y con la inspección post-lluvia del tranque. Tomar muestra en VV-04 para sólidos suspendidos y metales. Preparar borrador de aviso a Caimanes.",
+        confidence: "Ejercicio: la lluvia explica parte del alza, falta separar el aporte de la quebrada." },
+      { id: "AL-0520", kind: "ambiental", level: "amarillo", param: "so4", station: "VV-02", value: "latest", det: 12, status: "asignada", assignee: "u-resp",
+        title: "Ejercicio: sulfato al alza en las piscinas colectoras",
+        summary: "Ejercicio simulado. El sulfato en las piscinas colectoras subió de forma sostenida desde la lluvia y pasó el nivel de advertencia (350 mg/L, ilustrativo). El pH bajó levemente en el mismo punto, algo que conviene vigilar como posible señal temprana de drenaje ácido.",
+        recommendation: "Muestra a laboratorio (sulfato, pH, metales disueltos). Revisar nivel de piscinas, bombas de recirculación y piezómetros del muro con el equipo geotécnico, que fue lo que falló en julio.",
+        confidence: "Ejercicio: tendencia clara, pero puede ser lavado transitorio por la lluvia." },
       { id: "AL-0519", kind: "instrumental", inst: "sin_datos", level: null, param: "turb", station: "VV-05", value: null, det: 9, status: "nueva", assignee: null,
-        title: "Bocatoma canal sin datos desde el temporal",
-        summary: "VV-05 no envía datos desde hace 9 horas, con batería al 12%. Probable corte de energía por el temporal. Es justo el punto antes de la bocatoma de riego, así que no hay vigilancia en esa entrega.",
-        recommendation: "Despachar técnico para recambio de batería. Muestreo manual en la bocatoma mientras tanto.",
+        title: "Ejercicio: punto hacia Caimanes sin datos desde el temporal",
+        summary: "Ejercicio simulado. VV-05 no envía datos desde hace 9 horas, con batería al 12%. Probable corte de energía por el temporal. Es el punto antes de los usos de Caimanes, así que no hay vigilancia en ese tramo.",
+        recommendation: "Despachar técnico para recambio de batería. Muestreo manual mientras tanto.",
         confidence: "Alta: diagnóstico del instrumento, no del agua." },
-      { id: "AL-0518", kind: "ambiental", level: "naranja", param: "turb", station: "VV-03", value: "peak", det: 20, status: "seguimiento", assignee: "fmorales",
-        title: "Turbidez alta en Los Maquis bajo tranque durante la lluvia",
-        summary: "Subió hasta unos 80 NTU durante la lluvia y ya está bajando. La inspección del muro no encontró problemas visibles.",
+      { id: "AL-0518", kind: "ambiental", level: "naranja", param: "turb", station: "VV-03", value: "peak", det: 20, status: "seguimiento", assignee: "u-jefe",
+        title: "Ejercicio: turbidez alta bajo el muro durante la lluvia",
+        summary: "Ejercicio simulado. Subió hasta unos 80 NTU durante la lluvia y ya está bajando. La inspección del muro no encontró problemas visibles.",
         recommendation: "Seguir la bajada hasta volver a la línea de base y adjuntar inspección post-lluvia.",
         confidence: "Media." },
-      { id: "AL-0507", kind: "ambiental", level: "amarillo", param: "turb", station: "VV-04", value: 34, det: 400, status: "resuelta", assignee: "asilva",
-        title: "Turbidez por lluvia en Cachapoal medio", closure: "Volvió a línea de base en 30 horas; laboratorio sin hallazgos." }
+      { id: "AL-0507", kind: "ambiental", level: "amarillo", param: "turb", station: "VV-04", value: 34, det: 400, status: "resuelta", assignee: "u-resp",
+        title: "Ejercicio: turbidez por lluvia en el Pupío", closure: "Ejercicio simulado: volvió a línea de base en 30 horas; laboratorio sin hallazgos." }
     ],
     log: [
-      [20, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0518 (amarillo) por turbidez en VV-03.", "", "AL-0518", "VV-03"],
-      [19, "fmorales", "Asignación", "Asignada a Felipe Morales.", "Coordina inspección post-lluvia.", "AL-0518", "VV-03"],
-      [16, "crivas", "Inspección", "Inspección visual del muro y canal de contorno sin observaciones.", "", "AL-0518", "VV-03"],
-      [12, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0520 (amarillo) por sulfato en VV-02.", "", "AL-0520", "VV-02"],
-      [11, "fmorales", "Asignación", "Asignada a Andrea Silva.", "Posible señal de drenaje ácido.", "AL-0520", "VV-02"],
-      [9, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0521 (naranja) por turbidez en VV-04.", "", "AL-0521", "VV-04"],
-      [9, "sistema", "Alerta generada", "ConfIA generó la alerta AL-0519 (instrumental · sin datos) en VV-05.", "", "AL-0519", "VV-05"],
-      [8.5, "crivas", "Alerta reconocida", "Reconocida desde sala de control.", "", "AL-0521", "VV-04"],
-      [400, "sistema", "Alerta generada", "Alerta AL-0507 (amarillo) por turbidez en VV-04.", "", "AL-0507", "VV-04"],
-      [370, "asilva", "Alerta resuelta", "Resuelta tras volver a la línea de base.", "Condición verificada: 6 lecturas seguidas bajo advertencia.", "AL-0507", "VV-04"]
+      ["2026-07-22T18:00:00-04:00", "fuente", "Contexto público", "Tras lluvias intensas desde el 16 de julio (unos 300 mm en el valle del Choapa y 362 mm en Caimanes), la empresa activa la evacuación controlada de dos piscinas de drenaje aguas abajo del muro de El Mauro; parte del agua llega al estero Pupío. Atribuye la contingencia al deslizamiento de material desde laderas.", "", null, "VV-02", "rm24"],
+      ["2026-07-23T09:00:00-04:00", "fuente", "Contexto público", "La SMA abre una investigación tras el reporte de la empresa en el Sistema de Seguimiento Ambiental y fiscaliza en terreno junto a Sernageomin y la DGA.", "", null, "VV-04", "rm23"],
+      ["2026-07-24T09:00:00-04:00", "fuente", "Contexto público", "La empresa dice que el tranque opera con normalidad y sin inestabilidad, y que el monitoreo en línea de la DGA en el estero Pupío no muestra efectos significativos, a confirmar con mediciones en terreno.", "", null, "VV-04", "rm24"],
+      ["2026-07-24T17:00:00-04:00", "fuente", "Contexto público", "Sernageomin informa que El Mauro está bajo monitoreo, sin desborde reportado, con seguimiento de su balance de aguas y una fiscalización programada.", "", null, null, "sg24"],
+      ["2026-10-07T12:00:00-03:00", "fuente", "Contexto público", "Diputados analizan el rebalse: las lluvias dañaron las bombas de recirculación y causaron el rebalse de dos piscinas colectoras. El muestreo final no mostró contaminantes químicos sobre la norma de consumo humano. Piden revisar la prevención por una escuela cercana.", "", null, "VV-02", "cam7"],
+      [20, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0518 (naranja) por turbidez en VV-03.", "", "AL-0518", "VV-03"],
+      [19, "u-jefe", "Asignación", "Asignada al Jefe de turno.", "Coordina inspección post-lluvia.", "AL-0518", "VV-03"],
+      [16, "u-op2", "Inspección", "Inspección visual del muro, piscinas y canal de contorno sin observaciones (ejercicio).", "", "AL-0518", "VV-03"],
+      [12, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0520 (amarillo) por sulfato en VV-02.", "", "AL-0520", "VV-02"],
+      [11, "u-jefe", "Asignación", "Asignada al Responsable ambiental.", "Posible señal de drenaje ácido.", "AL-0520", "VV-02"],
+      [9, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0521 (naranja) por turbidez en VV-04.", "", "AL-0521", "VV-04"],
+      [9, "sistema", "Alerta generada", "Ejercicio simulado: ConfIA generó la alerta AL-0519 (instrumental · sin datos) en VV-05.", "", "AL-0519", "VV-05"],
+      [8.5, "u-op", "Alerta reconocida", "Reconocida desde sala de control.", "", "AL-0521", "VV-04"],
+      [400, "sistema", "Alerta generada", "Ejercicio simulado: alerta AL-0507 (amarillo) por turbidez en VV-04.", "", "AL-0507", "VV-04"],
+      [370, "u-resp", "Alerta resuelta", "Resuelta tras volver a la línea de base (ejercicio).", "Condición verificada: 6 lecturas seguidas bajo advertencia.", "AL-0507", "VV-04"]
     ],
-    labs: [{ id: "LAB-0233", alert: "AL-0520", station: "VV-02", params: ["so4", "ph"], priority: "Media", owner: "t-lab", instr: "Botella con preservante para metales disueltos.", status: "tomada", t: 10, by: "asilva" }],
-    actions: [{ id: "AC-0301", alert: "AL-0518", text: "Inspección post-lluvia del muro y canal de contorno", owner: "crivas", due: -14, status: "completada", t: 18, by: "fmorales", evidence: "inspeccion-muro.jpg (nombre registrado)" }],
-    reports: [{ id: "RPT-2026-11", title: "Informe mensual de monitoreo y tranque · noviembre 2026", status: "aprobado", by: "fmorales", t: 380, approvedBy: "asilva" }],
+    labs: [{ id: "LAB-0233", alert: "AL-0520", station: "VV-02", params: ["so4", "ph"], priority: "Media", owner: "t-lab", instr: "Botella con preservante para metales disueltos.", status: "tomada", t: 10, by: "u-resp" }],
+    actions: [{ id: "AC-0301", alert: "AL-0518", text: "Inspección post-lluvia del muro, piscinas y canal de contorno", owner: "u-op2", due: -14, status: "completada", t: 18, by: "u-jefe", evidence: "inspeccion-muro.jpg (nombre registrado)" }],
+    reports: [{ id: "RPT-2026-11", title: "Informe mensual de monitoreo y tranque · noviembre 2026 (ejercicio)", status: "aprobado", by: "u-jefe", t: 380, approvedBy: "u-resp" }],
     thrVersions: [
-      { st: "*", param: "turb", v: 2, value: "máx. 50 NTU", t: 2600, by: "asilva", reason: "Ajuste por eventos de lluvia invernal" },
-      { st: "VV-02", param: "so4", v: 1, value: "máx. 500 mg/L", t: 4000, by: "asilva", reason: "Configuración inicial" }
+      { st: "*", param: "turb", v: 2, value: "máx. 50 NTU", t: 2600, by: "u-resp", reason: "Ajuste por eventos de lluvia (ilustrativo)" },
+      { st: "VV-02", param: "so4", v: 1, value: "máx. 500 mg/L", t: 4000, by: "u-resp", reason: "Configuración inicial (ilustrativo)" }
     ],
-    lastLab: { "VV-02": "Hace 21 días: SO₄ 128 mg/L, pH 7,3 (laboratorio ficticio).", "VV-04": "Hace 17 días: turbidez 11 NTU." }
+    lastLab: { "VV-02": "Dato público de contexto: tras el rebalse de julio, el muestreo final no mostró contaminantes químicos sobre la norma de consumo humano (Cámara de Diputados, 7 oct).", "VV-04": "Dato público de contexto: según la empresa, el monitoreo en línea de la DGA en el estero Pupío no mostró efectos significativos en julio." }
   };
 
   /* ================== ANGLO AMERICAN · LOS BRONCES (contexto público real) ==================
@@ -410,7 +508,6 @@
    * (corte: 17 dic 2026, 10:00 hora de Chile). Las SERIES DE SENSORES, ALERTAS y USUARIOS son SIMULADOS:
    * imitan la cronología pública pero no son mediciones de Anglo American ni de ninguna autoridad.
    * ConfIA no está conectada a sistemas de Anglo American ni está afiliada a la empresa. */
-  const hAt = (iso) => (NOW.getTime() - new Date(iso).getTime()) / HOUR;
   const shape = (h, start, rise, tau) => { const x = start - h; if (x < 0) return 0; return x < rise ? x / rise : Math.exp(-(x - rise) / tau); };
   const E1 = "2026-11-25T18:00:00-03:00", E2 = "2026-12-11T10:00:00-03:00";
   const SRC = {
@@ -436,7 +533,7 @@
     tagline: "Caso con contexto público real: contingencia en Los Bronces que afecta al estero San Francisco y al río Mapocho desde el 25 de noviembre de 2026.",
     needs: ["Contener descargas al estero San Francisco", "Reportes diarios exigidos por la SMA (5 puntos)", "Manganeso, cobre y pH aguas abajo, hasta las plantas de agua del Mapocho"],
     module: { route: "contingencia", name: "Contingencia Los Bronces" },
-    cutoff: "17 dic 2026, 10:00 (hora de Chile)",
+    cutoff: CUTOFF,
     evidenceHours: 720,
     baselineEnd: "2026-11-25T18:00:00-03:00",
     sources: SRC,
