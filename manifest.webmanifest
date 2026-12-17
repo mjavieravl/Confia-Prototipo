@@ -1,0 +1,23 @@
+{
+  "name": "Confia · Inteligencia hídrica para la gran minería",
+  "short_name": "Confia",
+  "description": "Monitoreo ambiental y alerta temprana de calidad del agua para gran minería. Demostración con datos ficticios.",
+  "lang": "es",
+  "start_url": "./#/dashboard",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#e8ecdf",
+  "theme_color": "#15282f",
+  "categories": ["business", "productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Alertas", "url": "./#/alertas" },
+    { "name": "Mapa de cuenca", "url": "./#/mapa" },
+    { "name": "Bitácora", "url": "./#/bitacora" }
+  ]
+}
