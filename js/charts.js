@@ -49,7 +49,7 @@
     const vals = data.map((d) => d.v).filter((v) => v != null);
     let lo = Math.min(...vals), hi = Math.max(...vals);
     if (opts.band) { lo = Math.min(lo, opts.band.lo); hi = Math.max(hi, opts.band.hi); }
-    if (opts.thr != null) { hi = Math.max(hi, opts.thr * 1.08); }
+    if (opts.thr != null) { hi = Math.max(hi, opts.thr * 1.08); lo = Math.min(lo, opts.thr * 0.95); }
     const pad = (hi - lo) * 0.1 || Math.abs(hi) * 0.1 || 1;
     lo -= pad; hi += pad;
     if (opts.zeroBase && lo > 0) lo = 0;
@@ -129,6 +129,7 @@
   function defaultX(span) {
     const day = 24 * 3600 * 1000;
     if (span <= day * 1.1) return (d) => d.toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit", hour12: false });
+    if (span <= day * 4.1) return (d) => d.toLocaleDateString("es-CL", { day: "2-digit", month: "short" }).replace(".", "") + " " + d.toLocaleTimeString("es-CL", { hour: "2-digit", hour12: false }) + "h";
     return (d) => d.toLocaleDateString("es-CL", { day: "2-digit", month: "short" }).replace(".", "");
   }
   function fullDate(d) {
@@ -167,5 +168,42 @@
       <text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="11" fill="currentColor" opacity=".7" >${score}/100</text></svg>`;
   }
 
-  window.Charts = { lineChart, sparkline, gauge, fmt, showTip, hideTip, fullDate };
+
+  /* Barras simples (p. ej. lluvia horaria) con tooltip por barra */
+  function barChart(container, opts) {
+    container.innerHTML = "";
+    container.classList.add("chart");
+    const W = Math.max(container.clientWidth || 600, 280), H = opts.height || 180;
+    const m = { t: 12, r: 14, b: 26, l: 44 };
+    const iw = W - m.l - m.r, ih = H - m.t - m.b;
+    const data = opts.data;
+    const hi0 = Math.max(...data.map((d) => d.v), 1);
+    const { ticks } = niceTicks(0, hi0 * 1.1, 4);
+    const hi = ticks[ticks.length - 1] || hi0;
+    const bw = iw / data.length;
+    const Y = (v) => m.t + ih - (v / hi) * ih;
+    const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": opts.label || "Gráfico de barras" });
+    ticks.forEach((tv) => {
+      el("line", { x1: m.l, x2: W - m.r, y1: Y(tv), y2: Y(tv), class: "grid-line" }, svg);
+      const tx = el("text", { x: m.l - 8, y: Y(tv) + 4, "text-anchor": "end", class: "axis-text" }, svg);
+      tx.textContent = fmt(tv, 0);
+    });
+    const t0 = data[0].t.getTime(), t1 = data[data.length - 1].t.getTime();
+    for (let i = 0; i <= 4; i++) {
+      const idx = Math.round(((data.length - 1) * i) / 4);
+      const tx = el("text", { x: m.l + bw * idx + bw / 2, y: H - 6, "text-anchor": i === 0 ? "start" : i === 4 ? "end" : "middle", class: "axis-text" }, svg);
+      tx.textContent = defaultX(t1 - t0)(data[idx].t) + (t1 - t0 > 86400000 ? " " + data[idx].t.toLocaleTimeString("es-CL", { hour: "2-digit", hour12: false }) + "h" : "");
+    }
+    data.forEach((d, i) => {
+      const x = m.l + bw * i + 1, h = Math.max(0, m.t + ih - Y(d.v));
+      if (h > 0) el("rect", { x, y: Y(d.v), width: Math.max(1, bw - 2), height: h, rx: Math.min(3, bw / 3), class: "bar" }, svg);
+      const hit = el("rect", { x: m.l + bw * i, y: m.t, width: bw, height: ih, fill: "transparent" }, svg);
+      const show = (ev) => showTip(`<div class="t-head">${fullDate(d.t)}</div><div class="t-val">${fmt(d.v, opts.dec || 1)} ${opts.unit || ""}</div>`, ev.clientX, ev.clientY);
+      hit.addEventListener("mousemove", show);
+      hit.addEventListener("mouseleave", hideTip);
+    });
+    container.appendChild(svg);
+  }
+
+  window.Charts = { lineChart, barChart, sparkline, gauge, fmt, showTip, hideTip, fullDate };
 })();

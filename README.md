@@ -6,20 +6,27 @@ Servimos a empresas mineras, y en especial a la gran minería, con una oferta en
 
 > **Demostración.** Todos los datos, ubicaciones, tiempos, umbrales y personas son ficticios o ilustrativos. No hay conexión con sensores, la DGA ni sistemas SCADA. Una alerta es una señal para revisar, no una confirmación de contaminación.
 
-## Vistas
-- **Inicio**: qué es ConfIA, en tres pasos, y su propuesta de valor.
-- **Hoy**: la señal más importante del momento, un gráfico, el mapa y el estado de cada estación.
-- **Mapa de cuenca**: esquema de la operación, descargas, estaciones, captaciones aguas abajo, flujo y sector anómalo; al seleccionar una estación se ven sus datos.
-- **Alertas**: niveles verde/amarillo/naranja/rojo, explicación, acción recomendada y receptores aguas abajo.
-- **Análisis e IA**: línea de base, anomalías, tendencia, explicación de la señal, desplazamiento estimado por el río.
-- **Cumplimiento**: umbrales versionados, historial de monitoreo, incidentes, informes exportables y evidencia.
-- **Bitácora**: cronología, responsables, estados de incidentes y registro de decisiones.
-- **Configuración**: estaciones, sensores, usuarios/permisos y umbrales.
+## Cómo se entra
+1. **Inicio** → *Entrar a la demo*.
+2. **¿De qué empresa minera eres?** Tres empresas ficticias con necesidades distintas:
+   - *Minera Cordillera Andina* (alta cordillera, río Mapocho): captaciones de agua potable aguas abajo, metales, deshielo.
+   - *Minera Desierto Alto* (desierto, río Loa): pozos, nivel bajo bofedales, caudal mínimo, arsénico con fondo natural.
+   - *Minera Valle Verde* (valle central, río Cachapoal): tranque de relaves, lluvias, sulfato y pH.
+3. **Iniciar sesión**: cualquier usuario y contraseña (no se guardan) y un rol: Operador, Jefe de turno o Responsable ambiental.
 
-Caso de demostración (ConfIA está pensada para varias faenas de gran minería): alza inusual de manganeso en la estación EM-03 (Los Bronces / cuenca del río Mapocho).
+## Navegación (barra lateral en 4 grupos)
+- **Operación**: Resumen operativo, Mapa de cuenca, Puntos de monitoreo (con detalle por punto), Estado de instrumentos y un módulo propio de cada empresa (Captaciones aguas abajo / Pozos y bofedales / Tranque y lluvias).
+- **Respuesta**: Centro de alertas (Activas, Asignadas a mí, En seguimiento, Descartadas, Historial; filtros) con acciones Reconocer, Asignar, Solicitar muestra, Registrar decisión o acción, Descartar con motivo y Resolver con condición verificable. Bitácora inmutable con correcciones vinculadas.
+- **Cumplimiento**: Reportes (borrador → pendiente de aprobación → aprobado → exportado) y Aprobaciones (solo Responsable ambiental).
+- **Administración**: Umbrales versionados y Usuarios y roles (matriz de permisos; se puede probar otro rol).
+
+Severidad ambiental, estado del instrumento y estado de gestión se muestran por separado.
+
+## Archivos
+`js/data.js` (datos demo por empresa), `js/charts.js` (gráficos SVG), `js/core.js` (estado, permisos, cálculos y acciones), `js/views.js` (pantallas), `js/app.js` (navegación y app instalable), `css/styles.css` + `css/app.css`.
 
 ## Uso
-Sitio estático (HTML, CSS y JavaScript sin dependencias). Abre `index.html` o publícalo con GitHub Pages (Settings → Pages → rama `main`, carpeta raíz). Los cambios que hagas en la demo (decisiones, umbrales) se guardan solo en tu navegador; "Restablecer demo" en Configuración los borra.
+Sitio estático (HTML, CSS y JavaScript sin dependencias). Publícalo con GitHub Pages (Settings → Pages → rama `main`, carpeta raíz). Lo que registras en la demo se guarda solo en tu navegador; "Reiniciar datos de esta empresa" en Usuarios y roles lo borra.
 
 ## App instalable (PWA)
 ConfIA es web y app a la vez, sin costo: al publicarla en GitHub Pages se puede instalar desde el navegador.

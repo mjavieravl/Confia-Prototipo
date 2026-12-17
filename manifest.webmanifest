@@ -3,7 +3,7 @@
   "short_name": "ConfIA",
   "description": "Monitoreo ambiental y alerta temprana de calidad del agua para gran minería. Demostración con datos ficticios.",
   "lang": "es",
-  "start_url": "./#/dashboard",
+  "start_url": "./#/resumen",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
