@@ -1,4 +1,4 @@
-/* Confia · aplicación de demostración (vistas, navegación y estado local) */
+/* ConfIA · aplicación de demostración (vistas, navegación y estado local) */
 (function () {
   "use strict";
   const D = window.CONFIA;
@@ -294,169 +294,136 @@
   const views = {};
 
 
-  /* ----- Propuesta de valor ----- */
-  views.propuesta = function (v) {
-    const icon = {
-      people: '<svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="15" cy="14" r="6" fill="none" stroke="#114643" stroke-width="2.5"/><circle cx="30" cy="16" r="5" fill="none" stroke="#068176" stroke-width="2.5"/><path d="M4 36c1-8 6-12 11-12s10 4 11 12M24 35c1-6 4-9 7-9s7 3 8 9" fill="none" stroke="#114643" stroke-width="2.5" stroke-linecap="round"/></svg>',
-      res: '<svg viewBox="0 0 44 44" aria-hidden="true"><rect x="6" y="24" width="8" height="14" fill="#a2b568"/><rect x="18" y="16" width="8" height="22" fill="#697431"/><rect x="30" y="8" width="8" height="30" fill="#475d2e"/></svg>',
-      tech: '<svg viewBox="0 0 44 44" aria-hidden="true"><path d="M4 28c5-8 9-8 18 0s13 8 18 0" fill="none" stroke="#068176" stroke-width="2.5" stroke-linecap="round"/><circle cx="22" cy="12" r="5" fill="#7a1f3d"/><path d="M22 17v6" stroke="#7a1f3d" stroke-width="2.5"/></svg>'
-    };
+  /* ----- Inicio ----- */
+  views.inicio = function (v) {
+    const moments = [
+      ["img/rio.jpg", "Observa", "Reúne en un solo lugar lo que ya miden los sensores, los laboratorios y las estaciones públicas, y lo compara con lo normal de cada punto del río."],
+      ["img/rajo-aereo.jpg", "Avisa", "Cuando algo cambia de forma inusual, avisa en minutos qué cambió, dónde, y en cuánto tiempo podría llegar a quienes usan el agua aguas abajo."],
+      ["img/invierno-faena.jpg", "Respalda", "Cada revisión, decisión y medida queda registrada con fecha y responsable, lista para auditorías, la autoridad y la comunidad."]
+    ];
     v.innerHTML = `
-      <section class="hero">
-        <svg class="hero-waves" viewBox="0 0 520 200" aria-hidden="true"><g fill="none" stroke="#a2b568" stroke-width="1.5">${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M0,${150 - i * 18} C90,${110 - i * 18} 160,${190 - i * 18} 260,${140 - i * 18} S430,${80 - i * 18} 520,${120 - i * 18}" opacity="${0.9 - i * 0.13}"/>`).join("")}</g></svg>
-        <div class="eyebrow">Inteligencia hídrica para la gran minería</div>
-        <h1>Detectamos la anomalía hídrica antes de que sea un incidente, y dejamos la evidencia que respalda cada decisión.</h1>
-        <p>Servimos a empresas mineras, y en especial a la <span class="lead-strong">gran minería</span>, con una oferta enfocada en <span class="lead-strong">seguridad y calidad</span>. Confia se monta sobre el monitoreo que cada faena ya tiene y convierte datos dispersos en alertas oportunas y registros defendibles.</p>
-        <div class="row" style="margin-top:22px"><a class="btn btn-accent" href="#/dashboard">Ver la demo: caso Los Bronces</a><a class="btn" style="color:#fff;border-color:rgba(255,255,255,.5)" href="#/alertas">Ver alertas</a></div>
+      <section class="cover bleed">
+        <img src="img/cordillera-faena.jpg" alt="Cerros de la cordillera con faena minera e instalaciones en las laderas" />
+        <div class="cover-text">
+          <img class="cover-logo" src="img/logo-confia-blanco.svg" alt="ConfIA" />
+          <p class="cover-kicker">Inteligencia hídrica para la gran minería</p>
+          <h1>Saber a tiempo qué le pasa al agua.</h1>
+          <p>ConfIA ayuda a los equipos de medio ambiente, operación y cumplimiento a notar cambios en la calidad del agua antes de que se conviertan en incidentes, y a dejar evidencia clara de cómo respondieron.</p>
+          <div class="row"><a class="btn btn-accent btn-lg" href="#/dashboard">Entrar a la demo</a><a class="btn btn-ghost btn-lg" href="#/alertas">Ver una alerta</a></div>
+        </div>
+        <p class="cover-credit">Foto: WeHaKa, CC BY-SA 4.0</p>
       </section>
 
-      <div class="pillars">
-        <div class="pillar"><div class="q">A quién servimos</div><div class="a">Gran minería</div><p>Elegimos servir a la gran minería antes que a la pequeña y mediana minería: faenas con redes de monitoreo, exigencias regulatorias altas y mucho en juego aguas abajo.</p></div>
-        <div class="pillar"><div class="q">Qué ofrecemos</div><div class="a">Seguridad y calidad</div><p>Alerta temprana sobre la calidad del agua, trazabilidad de cada decisión y reportes listos para revisión, sin reemplazar el laboratorio ni el criterio de especialistas.</p></div>
-        <div class="pillar"><div class="q">Por qué nos eligen</div><div class="a">Fiabilidad</div><p>Nos elegirán frente a entidades sanitarias porque nos diferenciamos por fiabilidad: datos verificados, umbrales explicables y versionados, y un registro inalterable.</p></div>
-        <div class="pillar"><div class="q">Cómo lo cumplimos</div><div class="a">Tres palancas</div><p>Personas éticas, recursos y tecnología de vanguardia, al servicio de equipos ambientales, de operación y de cumplimiento.</p></div>
-      </div>
+      <section class="moments">
+        ${moments.map(([img, t, d], i) => `<article class="moment"><img src="${img}" alt="" loading="lazy"/><div><span class="moment-n">${i + 1}</span><h2>${t}</h2><p>${d}</p></div></article>`).join("")}
+      </section>
 
-      <h2 style="margin:30px 0 14px;font-size:24px">Nuestras palancas</h2>
-      <div class="levers">
-        <div class="lever">${icon.people}<h3>Personas éticas</h3><p>Un equipo que no exagera las señales ni las esconde. Cada alerta dice lo que sabe y lo que no, y la decisión siempre la toma la faena.</p></div>
-        <div class="lever">${icon.res}<h3>Recursos</h3><p>Capacidad para integrarnos a redes de monitoreo de gran escala, acompañar a cada faena y sostener un servicio continuo y auditable.</p></div>
-        <div class="lever">${icon.tech}<h3>Tecnología de vanguardia</h3><p>Líneas de base por estación, detección explicable de anomalías, estimación de desplazamiento por el cauce y bitácora con sello de tiempo.</p></div>
-      </div>
+      <section class="manifesto">
+        <p class="manifesto-lead">Servimos a empresas mineras, y en especial a la <em>gran minería</em>, con una oferta enfocada en <em>seguridad y calidad</em>.</p>
+        <div class="manifesto-grid">
+          <div><h3>Elegimos la gran minería</h3><p>Antes que la pequeña y mediana minería: faenas con redes de monitoreo, altas exigencias y mucho en juego aguas abajo.</p></div>
+          <div><h3>Nos diferencia la fiabilidad</h3><p>Por eso nos elegirán frente a entidades sanitarias: datos verificados, umbrales explicables y un registro que no se borra.</p></div>
+          <div><h3>Nuestras palancas</h3><p><strong>Personas éticas</strong>, <strong>recursos</strong> y <strong>tecnología de vanguardia</strong>.</p></div>
+        </div>
+      </section>
 
-      <h2 style="margin:30px 0 14px;font-size:24px">Cómo funciona en cada faena</h2>
-      <div class="steps">
-        <div class="step"><h3>Lee lo que ya existe</h3><p>Sensores de la faena, estaciones públicas y laboratorios, mediante un enlace de solo lectura.</p></div>
-        <div class="step"><h3>Compara con su historia</h3><p>Cada punto tiene su línea de base estacional; se marca lo que se aparta del patrón.</p></div>
-        <div class="step"><h3>Avisa en minutos</h3><p>Punto, parámetro, explicación y un rango de tiempo hacia los receptores aguas abajo.</p></div>
-        <div class="step"><h3>Registra la decisión</h3><p>Quién revisó, qué se decidió y qué medidas se tomaron, con huella encadenada.</p></div>
-        <div class="step"><h3>Prepara el reporte</h3><p>Un borrador que el responsable ambiental revisa y aprueba antes de enviarlo.</p></div>
-      </div>
-
-      <div class="split" style="margin-top:26px">
-        <div class="card"><h2 style="margin-bottom:10px">Pensado para varias faenas</h2>
-          <p style="margin:0 0 10px;color:var(--ink-2)">Confia no es una solución para una sola mina. Cada faena configura sus estaciones, parámetros, umbrales y equipos, y la empresa ve el estado de toda su cartera.</p>
-          <p class="muted small" style="margin:0">En esta demostración solo el caso Los Bronces / cuenca del río Mapocho tiene datos (ficticios). Las demás faenas del selector son ejemplos.</p></div>
-        <div class="card"><h2 style="margin-bottom:10px">App y web a la vez</h2>
-          <p style="margin:0 0 12px;color:var(--ink-2)">Confia se usa desde el navegador o se instala como app en el computador, Android o iPhone, con su propio ícono, en pantalla completa y con acceso sin conexión a lo último consultado.</p>
-          <button class="btn btn-primary" onclick="confiaInstall()">Cómo instalar Confia</button></div>
-        <div class="card"><h2 style="margin-bottom:10px">Lo que Confia no hace</h2>
-          <ul class="nolist"><li>No afirma automáticamente que existe contaminación.</li><li>No reemplaza análisis de laboratorio ni el criterio de especialistas.</li><li>No envía comandos ni opera bombas o válvulas.</li><li>No reporta a la autoridad sin la aprobación de la empresa.</li></ul></div>
-      </div>`;
+      <section class="honest">
+        <div><h2>Una alerta es una señal para revisar, no un veredicto.</h2>
+        <p>ConfIA no afirma que haya contaminación, no reemplaza al laboratorio ni a los especialistas, y nunca opera equipos de la faena. La decisión siempre es del equipo responsable.</p></div>
+        <div class="honest-side"><p>Esta demostración usa el caso <strong>Los Bronces · cuenca del río Mapocho</strong> con datos ficticios. ConfIA está pensada para cualquier faena de gran minería.</p>
+        <button class="btn" onclick="confiaInstall()">Instalar como app</button></div>
+      </section>`;
   };
+  views.propuesta = views.inicio;
 
-  /* ----- Dashboard ----- */
+  /* ----- Hoy (panorama) ----- */
   const dash = { param: "mn", station: "EM-03", range: 24 };
   views.dashboard = function (v) {
-    const risk = riskScore();
     const act = activeAlerts();
-    const byLv = (l) => act.filter((a) => a.level === l).length;
-    const sts = D.STATIONS.map((s) => s.status);
+    const water = act.filter((a) => !a.dataQuality && a.level !== "verde").sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level]);
+    const top = water[0];
+    const follow = water.slice(1);
+    const equip = act.filter((a) => a.dataQuality || a.level === "verde");
+    const h = new Date().getHours();
+    const hello = h < 12 ? "Buenos días" : h < 20 ? "Buenas tardes" : "Buenas noches";
+    const recv = top ? downstream(top.station).find((d) => d.receptor) : null;
+    const [e1, e2] = recv ? eta(recv.km) : [0, 0];
+    const base = top ? D.baselineFor(top.station, top.param) : null;
+    const plain = (st) => {
+      const lv = stationLevel(st.id);
+      if (st.status === "mantención") return "En mantención, sin datos";
+      const al = act.filter((a) => a.station === st.id && a.level !== "verde");
+      if (!al.length) return "Todo normal";
+      return al.map((a) => a.dataQuality ? "Señal intermitente" : `Revisar ${P(a.param).name.toLowerCase()}`).join(" · ");
+    };
     v.innerHTML = `
-      <div class="page-head">
-        <div><h1>Estado ambiental de la faena</h1>
-        <p>Resumen de calidad del agua en la red de monitoreo de la faena seleccionada. <strong>Caso de demostración:</strong> Los Bronces y la cuenca del río Mapocho, con un alza inusual de manganeso en la estación EM-03.</p></div>
-        <div class="row"><span class="muted small">Actualizado ${hhmm(D.NOW)} · lecturas horarias simuladas</span></div>
-      </div>
-
-      <div class="grid g-dash">
-        <div class="card dark">
-          <div class="eyebrow">Indicador general de riesgo</div>
-          <div class="risk">${C.gauge(risk.score, risk.label)}
-            <div><div class="big" style="font-size:28px;margin-bottom:6px">${risk.label}</div>${lvChip(risk.lv)}<div class="muted small" style="margin-top:6px">Referencial. Resume alertas activas; no es una evaluación de daño ambiental.</div></div>
-          </div>
-          <div class="divider"></div>
-          <div class="row" style="justify-content:space-between;align-items:flex-end"><div><div class="big" style="font-size:64px">${act.length}</div><div class="muted small">alertas activas</div></div>
-            <div class="stack" style="gap:4px">${["rojo", "naranja", "amarillo", "verde"].map((l) => `<div class="row" style="gap:6px">${lvChip(l)}<strong class="num">${byLv(l)}</strong></div>`).join("")}</div></div>
-          <div class="divider"></div>
-          <div class="stations-mini">
-            <div><div class="n">${D.STATIONS.length}</div><div class="muted small">Estaciones</div></div>
-            <div><div class="n st-ok">${sts.filter((s) => s === "operativa").length}</div><div class="muted small">Operativas</div></div>
-            <div><div class="n st-mant">${sts.filter((s) => s === "mantención").length}</div><div class="muted small">Mantención</div></div>
-            <div><div class="n st-off">1</div><div class="muted small">Señal inestable</div></div>
-          </div>
+      <section class="hello">
+        <div class="hello-text">
+          <p class="muted">${hello}, Valentina · ${new Date().toLocaleDateString("es-CL", { weekday: "long", day: "numeric", month: "long" })}</p>
+          <h1>${top ? `Hay <span class="hl">1 señal</span> que conviene revisar ahora.` : "Todo está en orden."}</h1>
+          <p>${follow.length} más en seguimiento, ${equip.length} avisos de equipos. El resto de la red de monitoreo se ve normal.</p>
         </div>
+        <div class="hello-img" style="background-image:url(img/invierno-faena.jpg)" role="img" aria-label="Faena minera en invierno"></div>
+      </section>
 
+      ${top ? `<section class="focus" style="--ac:${LV_COLOR[top.level]}">
+        <div class="focus-main">
+          <div class="row">${lvChip(top.level)}<span class="muted small">${top.id} · ${rel(top.time)}</span></div>
+          <h2>${esc(top.title)}</h2>
+          <p>El manganeso en <strong>${esc(S(top.station).name)}</strong> subió a <strong>${fmtV(top.param, top.value)}</strong>, unas <strong>${fmt(top.value / base.mean, 0)} veces</strong> lo habitual para este punto, y sigue subiendo desde hace unas 7 horas. Aguas arriba todo está normal.</p>
+          <div class="row" style="margin-top:14px"><button class="btn btn-accent" id="decideTop">Revisar y registrar decisión</button><a class="btn" href="#/alertas" data-alert="${top.id}">Ver detalle</a><a class="btn" href="#/mapa" id="mapTop">Ver en el mapa</a></div>
+        </div>
+        <div class="focus-facts">
+          <div><span class="k">Lectura actual</span><span class="v">${fmtV(top.param, top.value)}</span><span class="s">Normal: ~${fmt(base.mean, 3)} mg/L</span></div>
+          <div><span class="k">Umbral preventivo</span><span class="v">${fmtV(top.param, P(top.param).thr.max)}</span><span class="s">Configurable, ilustrativo</span></div>
+          ${recv ? `<div><span class="k">Primera captación aguas abajo</span><span class="v">${fmtH(e1)}–${fmtH(e2)}</span><span class="s">${esc(recv.name)} · estimación</span></div>` : ""}
+        </div>
+      </section>` : ""}
+
+      <div class="grid g-today">
         <div class="card">
           <div class="card-head">
             <div><h2 id="dashChartTitle"></h2><div class="sub" id="dashChartSub"></div></div>
-            <div class="row">
-              <select id="dashStation" aria-label="Estación">${D.STATIONS.map((s) => `<option value="${s.id}" ${s.id === dash.station ? "selected" : ""}>${s.id} · ${esc(s.name)}</option>`).join("")}</select>
-              <div class="seg" role="group" aria-label="Rango"><button data-r="24" class="${dash.range === 24 ? "on" : ""}">24 h</button><button data-r="168" class="${dash.range === 168 ? "on" : ""}">7 días</button></div>
-            </div>
+            <div class="seg" role="group" aria-label="Rango"><button data-r="24" class="${dash.range === 24 ? "on" : ""}">24 h</button><button data-r="168" class="${dash.range === 168 ? "on" : ""}">7 días</button></div>
           </div>
+          <div class="param-chips" id="kpis"></div>
           <div id="dashChart"></div>
-          <div class="legend"><span><i class="sw"></i>Lectura</span><span><i class="sw sw-band"></i>Línea de base (±2σ)</span><span><i class="sw sw-thr"></i>Umbral preventivo (ilustrativo)</span><span><i class="sw-anom"></i>Lectura anómala</span></div>
+          <div class="legend"><span><i class="sw"></i>Lectura</span><span><i class="sw sw-band"></i>Rango normal</span><span><i class="sw sw-thr"></i>Umbral preventivo</span></div>
         </div>
-
         <div class="card">
-          <div class="card-head"><div><h2>Mapa de cuenca</h2><div class="sub">Esquemático · ubicaciones ilustrativas</div></div><a class="btn btn-sm" href="#/mapa">Abrir mapa</a></div>
-          <div class="map-wrap" id="dashMap">${mapSVG({ selected: dash.station, layers: { labels: true } })}</div>
+          <div class="card-head"><div><h2>Dónde está pasando</h2><div class="sub">Toca una estación para verla</div></div><a class="btn btn-sm" href="#/mapa">Mapa completo</a></div>
+          <div class="map-wrap" id="dashMap"></div>
         </div>
       </div>
 
-      <div style="margin:18px 0 10px" class="row"><h2>Indicadores · <span id="kpiStationName"></span></h2><span class="muted small">Selecciona un indicador para graficarlo</span></div>
-      <div class="kpis" id="kpis"></div>
-
-      <div class="grid g-2" style="margin-top:18px">
-        <div class="card">
-          <div class="card-head"><h2>Alertas activas</h2><a class="btn btn-sm" href="#/alertas">Ver todas</a></div>
-          <div class="list">${act.map((a) => `
-            <div class="list-item clickable" data-alert="${a.id}" style="padding-left:6px;padding-right:6px;border-radius:8px">
-              ${lvChip(a.level)}
-              <div class="grow"><div class="title">${esc(a.title)}</div><div class="muted small">${a.station} · ${esc(S(a.station).name)} · ${P(a.param).name}${a.value != null ? " · " + fmtV(a.param, a.value) : ""}</div></div>
-              <div class="muted small" style="white-space:nowrap">${rel(a.time)}</div>
-            </div>`).join("")}</div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h2>Estado de sensores y estaciones</h2><a class="btn btn-sm" href="#/configuracion">Gestionar</a></div>
-          <div class="table-wrap"><table>
-            <thead><tr><th>Estación</th><th>Nivel</th><th>Estado</th><th class="r">Batería</th><th>Señal</th></tr></thead>
-            <tbody>${D.STATIONS.map((s) => `<tr class="clickable" data-st="${s.id}"><td><strong>${s.id}</strong> <span class="muted">${esc(s.name)}</span></td><td>${lvChip(stationLevel(s.id))}</td>
-              <td class="${s.status === "operativa" ? "st-ok" : "st-mant"}">${s.status === "operativa" ? "● Operativa" : "◐ Mantención"}</td>
-              <td class="r num">${s.battery}%</td><td class="${/Inter|Sin/.test(s.signal) ? "st-off" : ""}">${esc(s.signal)}</td></tr>`).join("")}</tbody>
-          </table></div>
-        </div>
-      </div>`;
+      <h2 class="sec-title">Estaciones de monitoreo</h2>
+      <div class="stations">${D.STATIONS.map((s) => { const lv = stationLevel(s.id); return `<button class="station" data-st="${s.id}" style="--sc:${LV_COLOR[lv]}"><span class="dot"></span><span><strong>${esc(s.name)}</strong><span class="muted small">${s.id} · ${plain(s)}</span></span></button>`; }).join("")}</div>`;
 
     function drawKpis() {
-      $("#kpiStationName").textContent = `${dash.station} ${S(dash.station).name}`;
       $("#kpis").innerHTML = D.PARAMS.map((p) => {
         const l = D.latest(dash.station, p.id);
         const lv = D.levelFor(p.id, l && l.v, dash.station);
-        const h24 = lastHours(dash.station, p.id, 24);
-        const first = h24.find((d) => d.v != null);
-        const delta = l && first ? l.v - first.v : 0;
-        const arrow = Math.abs(delta) < (p.sd || 0.001) ? "→" : delta > 0 ? "↑" : "↓";
-        return `<button class="kpi ${p.id === dash.param ? "sel" : ""}" data-p="${p.id}" style="--kc:${LV_COLOR[lv]}" aria-pressed="${p.id === dash.param}">
-          <div class="kpi-label">${p.name}</div>
-          <div class="kpi-value">${l ? fmt(l.v, p.dec) : "—"}<span class="kpi-unit">${p.unit}</span></div>
-          <div class="kpi-foot">${lvChip(lv)}<span>${arrow} 24 h</span></div>
-          ${C.sparkline(h24, "#0d5e59")}
-        </button>`;
+        return `<button class="pchip ${p.id === dash.param ? "on" : ""}" data-p="${p.id}" aria-pressed="${p.id === dash.param}"><i style="background:${LV_COLOR[lv]}" title="${LV_NAME[lv]}"></i><span>${p.short || p.name}</span><b>${l ? fmt(l.v, p.dec) : "—"}</b></button>`;
       }).join("");
-      $$("#kpis .kpi").forEach((b) => b.addEventListener("click", () => { dash.param = b.dataset.p; drawKpis(); drawChart(); }));
+      $$("#kpis .pchip").forEach((b) => b.addEventListener("click", () => { dash.param = b.dataset.p; drawKpis(); drawChart(); }));
     }
     function drawChart() {
-      const p = P(dash.param);
-      const b = D.baselineFor(dash.station, p.id);
-      const data = lastHours(dash.station, p.id, dash.range);
-      $("#dashChartTitle").textContent = `${p.name} · ${dash.station} ${S(dash.station).name}`;
-      $("#dashChartSub").textContent = `Últimas ${dash.range === 24 ? "24 horas" : "7 días"} · ${p.unit || "unidad pH"} · ${p.source}`;
-      C.lineChart($("#dashChart"), {
-        data, unit: p.unit, dec: p.dec, band: { lo: b.mean - 2 * b.sd, hi: b.mean + 2 * b.sd },
-        thr: p.thr.max, thrLabel: "Umbral preventivo (ilustrativo)", anomalies: anomaliesIdx(data, b, 4), height: 240,
-        label: `${p.name} en ${dash.station}`
-      });
+      const p = P(dash.param), b = D.baselineFor(dash.station, p.id), data = lastHours(dash.station, p.id, dash.range);
+      $("#dashChartTitle").textContent = `${p.name} en ${S(dash.station).name}`;
+      $("#dashChartSub").textContent = `${dash.station} · últimas ${dash.range === 24 ? "24 horas" : "7 días"}${p.unit ? " · " + p.unit : ""}`;
+      C.lineChart($("#dashChart"), { data, unit: p.unit, dec: p.dec, band: { lo: b.mean - 2 * b.sd, hi: b.mean + 2 * b.sd }, thr: p.thr.max, thrLabel: "Umbral preventivo", anomalies: [], height: 230, label: `${p.name} en ${dash.station}` });
     }
     function redrawMap() {
-      $("#dashMap").innerHTML = mapSVG({ selected: dash.station });
-      bindMap($("#dashMap"), (id) => { dash.station = id; $("#dashStation").value = id; redrawMap(); drawKpis(); drawChart(); });
+      $("#dashMap").innerHTML = mapSVG({ selected: dash.station, layers: { instalaciones: false, labels: true } });
+      bindMap($("#dashMap"), (id) => { dash.station = id; redrawMap(); drawKpis(); drawChart(); $$(".station", v).forEach((x) => x.classList.toggle("on", x.dataset.st === id)); });
     }
-    $("#dashStation").addEventListener("change", (e) => { dash.station = e.target.value; redrawMap(); drawKpis(); drawChart(); });
     $$(".seg button[data-r]", v).forEach((b) => b.addEventListener("click", () => { dash.range = +b.dataset.r; $$(".seg button[data-r]", v).forEach((x) => x.classList.toggle("on", x === b)); drawChart(); }));
-    $$("[data-alert]", v).forEach((r) => r.addEventListener("click", () => { alertsUI.open = r.dataset.alert; location.hash = "#/alertas"; }));
-    $$("tr[data-st]", v).forEach((r) => r.addEventListener("click", () => { mapUI.selected = r.dataset.st; location.hash = "#/mapa"; }));
+    $$(".station", v).forEach((b) => { b.classList.toggle("on", b.dataset.st === dash.station); b.addEventListener("click", () => { dash.station = b.dataset.st; $$(".station", v).forEach((x) => x.classList.toggle("on", x === b)); redrawMap(); drawKpis(); drawChart(); }); });
+    if (top) {
+      $("#decideTop").addEventListener("click", () => decisionModal(top.id));
+      $("[data-alert]", v).addEventListener("click", () => (alertsUI.open = top.id));
+      $("#mapTop").addEventListener("click", () => (mapUI.selected = top.station));
+    }
     drawKpis(); drawChart(); redrawMap();
     v._resize = drawChart;
   };
@@ -464,9 +431,9 @@
   /* ----- Mapa ----- */
   const mapUI = { selected: "EM-03", layers: { estaciones: true, instalaciones: true, captaciones: true, flujo: true, anomalias: true, labels: true } };
   views.mapa = function (v) {
-    const LN = { estaciones: "Estaciones", instalaciones: "Instalaciones", captaciones: "Captaciones", flujo: "Flujo del río", anomalias: "Sectores anómalos", labels: "Etiquetas" };
+    const LN = { estaciones: "Estaciones", instalaciones: "Instalaciones", captaciones: "Captaciones", anomalias: "Zona con señal" };
     v.innerHTML = `
-      <div class="page-head"><div><h1>Mapa de cuenca</h1><p>Representación esquemática de la operación, instalaciones, puntos de descarga, estaciones de monitoreo y captaciones aguas abajo. Las posiciones son ilustrativas y no corresponden a coordenadas reales.</p></div></div>
+      <div class="page-head"><div><h1>Mapa de la cuenca</h1><p>El río baja desde la cordillera (arriba a la derecha) hacia la ciudad. Toca una estación para ver sus datos. Esquema ilustrativo, no son coordenadas reales.</p></div></div>
       <div class="filter-bar">${Object.keys(LN).map((k) => `<label class="chip" style="cursor:pointer"><input type="checkbox" data-layer="${k}" ${mapUI.layers[k] ? "checked" : ""}/> ${LN[k]}</label>`).join("")}</div>
       <div class="grid g-map">
         <div class="card"><div class="map-wrap" id="bigMap"></div>${mapLegend()}</div>
@@ -513,68 +480,62 @@
   views.alertas = function (v) {
     const levels = ["todas", "rojo", "naranja", "amarillo", "verde"];
     const list = activeAlerts().filter((a) => alertsUI.level === "todas" || a.level === alertsUI.level)
-      .sort((a, b) => LV_RANK[b.level] - LV_RANK[a.level] || b.time - a.time);
+      .sort((a, b) => (!!a.dataQuality - !!b.dataQuality) || (a.level === "verde") - (b.level === "verde") || LV_RANK[b.level] - LV_RANK[a.level] || b.time - a.time);
+    const openId = alertsUI.open || (list[0] && list[0].id);
+    const closed = [...D.CLOSED_ALERTS, ...D.ALERTS.filter((a) => /Cerrada/.test(alertStatus(a))).map((a) => Object.assign({}, a, { closedNote: "Cerrada desde la bitácora (demo)." }))];
     v.innerHTML = `
-      <div class="page-head"><div><h1>Alertas inteligentes</h1><p>Cada alerta es una <strong>señal para revisar</strong>, no una confirmación de contaminación. La confirmación requiere verificación en terreno y análisis de laboratorio. Los umbrales son preventivos e ilustrativos.</p></div></div>
+      <div class="page-head"><div><h1>Alertas</h1><p>Señales que conviene revisar. Ninguna confirma contaminación por sí sola: eso lo define el equipo con verificación en terreno y laboratorio.</p></div></div>
       <div class="filter-bar">
         <div class="seg" role="group" aria-label="Filtrar por nivel">${levels.map((l) => `<button data-l="${l}" class="${alertsUI.level === l ? "on" : ""}">${l === "todas" ? "Todas" : LV_NAME[l]}</button>`).join("")}</div>
-        <span class="spacer"></span>
-        <span class="muted small">Verde: informativa · Amarillo: seguimiento · Naranja: revisar con prioridad · Rojo: atención inmediata</span>
       </div>
-      <div id="alertList">${list.length ? list.map(alertCard).join("") : `<div class="card muted">No hay alertas activas con este filtro.</div>`}</div>
-      <div class="card" style="margin-top:16px">
-        <div class="card-head"><h2>Historial de alertas cerradas</h2></div>
-        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nivel</th><th>Alerta</th><th>Ubicación</th><th>Fecha</th><th>Cierre</th></tr></thead><tbody>
-          ${[...D.CLOSED_ALERTS, ...D.ALERTS.filter((a) => /Cerrada/.test(alertStatus(a))).map((a) => Object.assign({}, a, { closedNote: "Cerrada desde la bitácora (demo)." }))].map((a) => `<tr><td class="mono">${a.id}</td><td>${lvChip(a.level)}</td><td>${esc(a.title)}</td><td>${a.station}</td><td>${dmy(a.time)}</td><td class="muted small">${esc(a.closedNote)}</td></tr>`).join("")}
-        </tbody></table></div>
-      </div>`;
+      <div id="alertList">${list.length ? list.map((a) => alertCard(a, a.id === openId)).join("") : `<div class="card muted">No hay alertas activas con este filtro.</div>`}</div>
+      <details class="more" style="margin-top:22px"><summary>Alertas cerradas (${closed.length})</summary><div class="more-body card">
+        <div class="table-wrap"><table><thead><tr><th>Alerta</th><th>Nivel</th><th>Lugar</th><th>Fecha</th><th>Cómo se cerró</th></tr></thead><tbody>
+          ${closed.map((a) => `<tr><td>${esc(a.title)}</td><td>${lvChip(a.level)}</td><td>${a.station}</td><td>${dmy(a.time)}</td><td class="muted small">${esc(a.closedNote)}</td></tr>`).join("")}
+        </tbody></table></div></div></details>`;
     $$(".seg button[data-l]", v).forEach((b) => b.addEventListener("click", () => { alertsUI.level = b.dataset.l; render(); }));
     $$("[data-decide]", v).forEach((b) => b.addEventListener("click", () => decisionModal(b.dataset.decide)));
     $$("[data-map]", v).forEach((b) => b.addEventListener("click", () => { mapUI.selected = b.dataset.map; location.hash = "#/mapa"; }));
     $$("[data-an]", v).forEach((b) => b.addEventListener("click", () => { const a = D.ALERTS.find((x) => x.id === b.dataset.an); an.station = a.station; an.param = a.param; location.hash = "#/analisis"; }));
     if (alertsUI.open) {
       const card = $(`[data-card="${alertsUI.open}"]`, v);
-      if (card) { card.scrollIntoView({ behavior: "smooth", block: "start" }); card.style.boxShadow = "0 0 0 3px var(--g100)"; }
+      if (card) card.scrollIntoView({ behavior: "smooth", block: "start" });
       alertsUI.open = null;
     }
   };
-  function alertCard(a) {
+  function alertCard(a, open) {
     const p = P(a.param), st = S(a.station);
     const ds = a.dataQuality || a.level === "verde" ? [] : downstream(a.station).filter((d) => d.receptor);
-    return `<div class="alert-card" data-card="${a.id}" style="--ac:${LV_COLOR[a.level]}">
+    const what = a.dataQuality ? "Problema del instrumento, no del agua" : a.level === "verde" ? "Aviso informativo" : `${p.name}: ${fmtV(a.param, a.value)}`;
+    return `<article class="alert-card" data-card="${a.id}" style="--ac:${LV_COLOR[a.level]}">
       <div class="row" style="justify-content:space-between">
-        <div class="row">${lvChip(a.level)}<span class="mono muted">${a.id}</span>${a.dataQuality ? `<span class="chip">Calidad del dato</span>` : ""}<span class="chip">${esc(alertStatus(a))}</span></div>
-        <span class="muted small">${dt(a.time)} · ${rel(a.time)}</span>
+        <div class="row">${lvChip(a.level)}<span class="muted small">${esc(alertStatus(a))}</span></div>
+        <span class="muted small">${rel(a.time)}</span>
       </div>
-      <h2 style="margin-top:8px;font-size:16px">${esc(a.title)}</h2>
-      <div class="alert-meta">
-        <div><div class="k">Parámetro</div><div class="v">${p.name}</div></div>
-        <div><div class="k">Lectura</div><div class="v num">${a.value != null ? fmtV(a.param, a.value) : "Sin dato confiable"}</div></div>
-        <div><div class="k">Ubicación</div><div class="v">${a.station} · ${esc(st.name)}</div></div>
-        <div><div class="k">Hora</div><div class="v">${hhmm(a.time)}</div></div>
-      </div>
-      <div class="grid g-2">
-        <div class="explain"><div class="strong small" style="margin-bottom:4px">¿Por qué se generó?</div>${esc(a.explanation)}<div class="muted small" style="margin-top:6px">Confianza de la señal: ${esc(a.confidence)}</div></div>
-        <div class="recommend"><div class="strong small" style="margin-bottom:4px">Acción recomendada (a decidir por el equipo)</div>${esc(a.recommended)}</div>
-      </div>
-      ${ds.length ? `<div style="margin-top:12px"><div class="strong small" style="margin-bottom:6px">Posibles receptores aguas abajo</div>
-        <div class="table-wrap"><table class="receptors"><thead><tr><th>Receptor</th><th>Uso</th><th class="r">Población</th><th class="r">Distancia</th><th class="r">Tiempo referencial</th><th>Prioridad de evaluación</th></tr></thead><tbody>
-        ${ds.map((d, i) => { const [x, y] = eta(d.km); const pr = /humano/i.test(d.use) && i === 0 ? "Alta" : /humano/i.test(d.use) ? "Media" : "Media-baja"; return `<tr><td><strong>${d.id}</strong> ${esc(d.name)}</td><td>${esc(d.use)}</td><td class="r num">${d.pop ? d.pop.toLocaleString("es-CL") : "—"}</td><td class="r num">${fmt(d.km, 1)} km</td><td class="r num">${fmtH(x)} – ${fmtH(y)}</td><td>${pr}</td></tr>`; }).join("")}
-        </tbody></table></div></div>` : ""}
+      <h2 style="margin-top:8px">${esc(a.title)}</h2>
+      <p class="alert-line"><strong>${what}</strong> · ${esc(st.name)} (${a.station}) · ${hhmm(a.time)}</p>
       <div class="row" style="margin-top:12px">
         ${a.level !== "verde" ? `<button class="btn btn-accent" data-decide="${a.id}">Registrar decisión</button>` : ""}
         <button class="btn" data-map="${a.station}">Ver en mapa</button>
-        ${a.value != null ? `<button class="btn" data-an="${a.id}">Ver análisis</button>` : ""}
+        ${a.value != null ? `<button class="btn" data-an="${a.id}">Ver datos</button>` : ""}
       </div>
-      <div class="caution">ⓘ Datos y tiempos ficticios. La alerta no confirma contaminación; las decisiones operacionales corresponden al equipo responsable.</div>
-    </div>`;
+      <details class="more" ${open ? "open" : ""}><summary>Por qué apareció y qué se recomienda</summary><div class="more-body">
+        <div class="grid g-2">
+          <div class="explain"><div class="strong" style="margin-bottom:4px">Por qué apareció</div>${esc(a.explanation)}<div class="muted small" style="margin-top:6px">Confianza: ${esc(a.confidence)}</div></div>
+          <div class="recommend"><div class="strong" style="margin-bottom:4px">Qué se recomienda revisar</div>${esc(a.recommended)}</div>
+        </div>
+        ${ds.length ? `<div style="margin-top:14px"><div class="strong" style="margin-bottom:6px">Quiénes están aguas abajo</div>
+          <div class="receivers">${ds.map((d, i) => { const [x, y] = eta(d.km); return `<div class="receiver"><strong>${esc(d.name)}</strong><span>${esc(d.use)}${d.pop ? ` · ${d.pop.toLocaleString("es-CL")} personas` : ""}</span><span class="eta">Podría llegar en ${fmtH(x)} a ${fmtH(y)}</span></div>`; }).join("")}</div>
+          <div class="caution">Tiempos de referencia con caudal medio supuesto, sin considerar dilución.</div></div>` : ""}
+      </div></details>
+    </article>`;
   }
 
   /* ----- Análisis ----- */
   const an = { station: "EM-03", param: "mn", range: 168, flow: "medio" };
   views.analisis = function (v) {
     v.innerHTML = `
-      <div class="page-head"><div><h1>Análisis de datos e IA</h1><p>Evolución histórica, comparación con la línea de base estacional, detección de anomalías y estimación referencial del desplazamiento de eventos por el río. Los modelos son explicables: cada señal indica qué la gatilló.</p></div></div>
+      <div class="page-head"><div><h1>Análisis</h1><p>Mira cómo ha cambiado un parámetro, compáralo con lo normal de esa estación y entiende por qué el sistema levantó una señal.</p></div></div>
       <div class="filter-bar">
         <select id="anSt" aria-label="Estación">${D.STATIONS.map((s) => `<option value="${s.id}" ${s.id === an.station ? "selected" : ""}>${s.id} · ${esc(s.name)}</option>`).join("")}</select>
         <select id="anP" aria-label="Parámetro">${D.PARAMS.map((p) => `<option value="${p.id}" ${p.id === an.param ? "selected" : ""}>${p.name}</option>`).join("")}</select>
@@ -582,7 +543,7 @@
       </div>
       <div class="grid g-main">
         <div class="card">
-          <div class="card-head"><div><h2 id="anTitle"></h2><div class="sub">Banda: línea de base estacional (media ± 2σ, días 8–30) · puntos: |z| &gt; 3</div></div></div>
+          <div class="card-head"><div><h2 id="anTitle"></h2><div class="sub">La franja verde es el rango normal de esta estación</div></div></div>
           <div id="anChart"></div>
           <div class="legend"><span><i class="sw"></i>Lectura horaria</span><span><i class="sw sw-band"></i>Línea de base</span><span><i class="sw sw-thr"></i>Umbral preventivo</span><span><i class="sw-anom"></i>Anomalía detectada</span></div>
         </div>
@@ -592,10 +553,10 @@
         <div class="card" id="anWhy"></div>
         <div class="card" id="anEta"></div>
       </div>
-      <div class="card" style="margin-top:16px">
+      <details class="more" style="margin-top:18px"><summary>Comparar con las demás estaciones</summary><div class="more-body card">
         <div class="card-head"><div><h2>Comparación entre estaciones</h2><div class="sub" id="cmpSub"></div></div></div>
         <div class="table-wrap" id="anCmp"></div>
-      </div>`;
+      </div></details>`;
     const draw = () => {
       const p = P(an.param), st = S(an.station), b = D.baselineFor(st.id, p.id);
       const data = lastHours(st.id, p.id, an.range);
@@ -608,13 +569,12 @@
       const slope = last6.length > 1 ? (last6[last6.length - 1].v - last6[0].v) / (last6.length - 1) : 0;
       const lv = D.levelFor(p.id, l && l.v, st.id);
       $("#anStats").innerHTML = `
-        <div class="card-head"><h2>Lectura actual frente a línea de base</h2></div>
+        <div class="card-head"><h2>Ahora vs. lo normal</h2></div>
         <div style="font-size:30px;font-weight:700" class="num">${l ? fmtV(p.id, l.v) : "Sin datos"}</div>
         <div class="row" style="margin:4px 0 12px">${lvChip(lv)}<span class="muted small">${l ? dt(l.t) : ""}</span></div>
         <table><tbody>
-          <tr><td class="muted">Línea de base (media)</td><td class="r num">${fmtV(p.id, b.mean)}</td></tr>
-          <tr><td class="muted">Variabilidad normal (σ)</td><td class="r num">${fmt(b.sd, p.dec + 1)}</td></tr>
-          <tr><td class="muted">Desviación actual (z)</td><td class="r num"><strong>${z == null ? "—" : (z > 0 ? "+" : "") + fmt(z, 1) + " σ"}</strong></td></tr>
+          <tr><td class="muted">Valor normal (promedio)</td><td class="r num">${fmtV(p.id, b.mean)}</td></tr>
+                    <tr><td class="muted">Cuánto se aleja de lo normal</td><td class="r num"><strong>${l ? fmt(l.v / b.mean, 1) + " veces" : "—"}</strong></td></tr>
           <tr><td class="muted">Tendencia últimas 6 h</td><td class="r num">${slope >= 0 ? "+" : ""}${fmt(slope, p.dec)} ${p.unit}/h</td></tr>
           <tr><td class="muted">Umbral preventivo (ilustrativo)</td><td class="r num">${p.thr.max != null ? fmtV(p.id, p.thr.max) : `${p.thr.min}–${p.thr.max}`}</td></tr>
           <tr><td class="muted">Anomalías en el período</td><td class="r num">${anom.length}</td></tr>
@@ -624,7 +584,7 @@
       const isScenario = st.id === "EM-03" && p.id === "mn";
       const factors = isScenario ? [
         ["ok", "Supera el umbral preventivo configurado (0,10 mg/L, v3)"],
-        ["ok", `Desviación de ${fmt(z, 1)} σ sobre la línea de base estacional de EM-03`],
+        ["ok", "Está muy por sobre lo normal para esta estación en esta época del año"],
         ["ok", "Alza sostenida por ~7 h (no es una lectura aislada)"],
         ["ok", "Coherente con alza de conductividad y baja leve de pH en el mismo punto"],
         ["ok", "No se observa en la estación de referencia aguas arriba (EM-01)"],
@@ -635,7 +595,7 @@
         ["warn", "Revisar si coincide con eventos de caudal, deshielo o mantención"]
       ] : [["ok", "Sin anomalías relevantes en el período seleccionado"]];
       $("#anWhy").innerHTML = `
-        <div class="card-head"><div><h2>Explicación de la señal</h2><div class="sub">Factores que considera el modelo explicable (demo)</div></div></div>
+        <div class="card-head"><div><h2>Por qué apareció la señal</h2><div class="sub">Lo que el sistema tomó en cuenta</div></div></div>
         <div class="list">${factors.map(([k, t]) => `<div class="list-item"><span style="color:${k === "ok" ? "var(--g600)" : "var(--lv-naranja)"};font-weight:700">${k === "ok" ? "✓" : "!"}</span><div class="grow">${esc(t)}</div></div>`).join("")}</div>
         ${isScenario ? `<div class="explain" style="margin-top:10px"><strong>Lectura del sistema:</strong> cambio inusual y consistente en EM-03 que justifica revisión prioritaria. El origen no está determinado; la plataforma no atribuye causa ni confirma contaminación.</div>` : ""}`;
       drawEta();
@@ -653,7 +613,7 @@
       const st = S(an.station);
       const ds = downstream(st.id);
       $("#anEta").innerHTML = `
-        <div class="card-head"><div><h2>Desplazamiento estimado aguas abajo</h2><div class="sub">Desde ${st.id} ${esc(st.name)} · estimación referencial en rango</div></div>
+        <div class="card-head"><div><h2>¿Cuándo podría llegar aguas abajo?</h2><div class="sub">Desde ${st.id} ${esc(st.name)} · estimación referencial en rango</div></div>
           <div class="seg" role="group" aria-label="Escenario de caudal">${["bajo", "medio", "alto"].map((f) => `<button data-f="${f}" class="${an.flow === f ? "on" : ""}">Caudal ${f}</button>`).join("")}</div></div>
         ${ds.length ? `<div class="table-wrap"><table><thead><tr><th>Punto</th><th class="r">Distancia</th><th class="r">Llegada estimada</th><th class="r">Ventana horaria</th></tr></thead><tbody>
           ${ds.map((d) => { const [a, b] = eta(d.km, an.flow); const t1 = new Date(D.ago(7).getTime() + a * 3600e3), t2 = new Date(D.ago(7).getTime() + b * 3600e3);
@@ -683,15 +643,28 @@
     const openInc = D.INCIDENTS.filter((i) => incStatus(i) !== "Cerrado").length;
     const versions = [...state.thrVersions, ...D.THRESHOLD_VERSIONS].sort((a, b) => b.from - a.from);
     v.innerHTML = `
-      <div class="page-head"><div><h1>Cumplimiento y reportes</h1><p>Seguimiento de parámetros y umbrales configurados, historial de monitoreos e incidentes, medidas preventivas y evidencia trazable para auditorías y fiscalización. Los umbrales mostrados son <strong>ilustrativos</strong> y no constituyen límites normativos validados.</p></div>
+      <div class="page-head"><div><h1>Reportes y cumplimiento</h1><p>Todo lo necesario para responder a una auditoría o fiscalización: informes, umbrales vigentes y la historia de cada incidente. Los umbrales son ilustrativos, no límites normativos.</p></div>
         <div class="row"><button class="btn" id="expCsv">⤓ Exportar datos (CSV)</button><button class="btn btn-primary" id="expRpt">⤓ Generar informe</button></div></div>
-      <div class="grid g-4">
-        <div class="card"><div class="muted small">Completitud de datos (30 d)</div><div style="font-size:26px;font-weight:700" class="num">${fmt(avgComp, 1)}%</div><div class="progress"><div style="width:${avgComp}%"></div></div></div>
-        <div class="card"><div class="muted small">Lecturas sobre umbral preventivo (30 d)</div><div style="font-size:26px;font-weight:700" class="num">${exceed}</div><div class="muted small">horas-lectura, todas las estaciones</div></div>
-        <div class="card"><div class="muted small">Incidentes abiertos</div><div style="font-size:26px;font-weight:700" class="num">${openInc}</div><div class="muted small">de ${D.INCIDENTS.length} en el período</div></div>
-        <div class="card"><div class="muted small">Plazo de aviso interno</div><div style="font-size:26px;font-weight:700" class="num">12 min</div><div class="muted small">desde la alerta hasta la asignación (AL-0142)</div></div>
+      <div class="grid g-3">
+        <div class="card"><div class="muted small">Datos recibidos (30 días)</div><div class="big" style="font-size:34px;margin:6px 0 10px">${fmt(avgComp, 1)}%</div><div class="progress"><div style="width:${avgComp}%"></div></div></div>
+        <div class="card"><div class="muted small">Incidentes abiertos</div><div class="big" style="font-size:34px">${openInc}</div><div class="muted small">de ${D.INCIDENTS.length} en el período</div></div>
+        <div class="card"><div class="muted small">Tiempo hasta asignar responsable</div><div class="big" style="font-size:34px">12 min</div><div class="muted small">en la alerta AL-0142</div></div>
       </div>
 
+      <div class="grid g-2" style="margin-top:16px">
+        <div class="card">
+          <div class="card-head"><h2>Informes</h2></div>
+          <div class="list">${D.REPORTS.map((r) => `<div class="list-item"><div class="grow"><div class="title">${esc(r.name)}</div><div class="muted small">${r.id} · ${dmy(r.date)} · ${esc(r.by)}</div></div><span class="status ${r.status === "Aprobado" ? "st-cerrado" : "st-curso"}">${r.status}</span><button class="btn btn-sm" data-rpt="${r.id}">Descargar</button></div>`).join("")}</div>
+          <div class="note" style="margin-top:10px">Los borradores para la autoridad deben ser revisados y aprobados por el responsable ambiental antes de enviarse. ConfIA aporta evidencia; el cumplimiento sigue siendo responsabilidad de la empresa.</div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Incidentes y medidas preventivas</h2><a class="btn btn-sm" href="#/bitacora">Bitácora</a></div>
+          <div class="list">${D.INCIDENTS.map((i) => { const st = incStatus(i); const n = allLog().filter((e) => e.inc === i.id && (e.type === "accion" || e.type === "decision")).length;
+            return `<div class="list-item">${lvChip(i.severity)}<div class="grow"><div class="title">${i.id} · ${esc(i.title)}</div><div class="muted small">Responsable: ${esc(person(i.owner).name)} · ${n} acciones/decisiones registradas</div></div><span class="status ${st === "Cerrado" ? "st-cerrado" : st === "En curso" ? "st-curso" : "st-abierto"}">${st}</span></div>`; }).join("")}</div>
+        </div>
+      </div>
+
+      <details class="more" style="margin-top:20px"><summary>Umbrales, historial y evidencia para auditoría</summary><div class="more-body">
       <div class="grid g-2" style="margin-top:16px">
         <div class="card">
           <div class="card-head"><div><h2>Parámetros y umbrales configurados</h2><div class="sub">Preventivos e ilustrativos · versionados</div></div><a class="btn btn-sm" href="#/configuracion">Editar</a></div>
@@ -706,7 +679,6 @@
           </tbody></table></div>
         </div>
       </div>
-
       <div class="grid g-2" style="margin-top:16px">
         <div class="card">
           <div class="card-head"><h2>Historial de monitoreo por estación</h2></div>
@@ -715,23 +687,11 @@
           </tbody></table></div>
         </div>
         <div class="card">
-          <div class="card-head"><h2>Incidentes y medidas preventivas</h2><a class="btn btn-sm" href="#/bitacora">Bitácora</a></div>
-          <div class="list">${D.INCIDENTS.map((i) => { const st = incStatus(i); const n = allLog().filter((e) => e.inc === i.id && (e.type === "accion" || e.type === "decision")).length;
-            return `<div class="list-item">${lvChip(i.severity)}<div class="grow"><div class="title">${i.id} · ${esc(i.title)}</div><div class="muted small">Responsable: ${esc(person(i.owner).name)} · ${n} acciones/decisiones registradas</div></div><span class="status ${st === "Cerrado" ? "st-cerrado" : st === "En curso" ? "st-curso" : "st-abierto"}">${st}</span></div>`; }).join("")}</div>
-        </div>
-      </div>
-
-      <div class="grid g-2" style="margin-top:16px">
-        <div class="card">
-          <div class="card-head"><h2>Informes</h2></div>
-          <div class="list">${D.REPORTS.map((r) => `<div class="list-item"><span class="mono muted" style="padding-top:2px">PDF</span><div class="grow"><div class="title">${esc(r.name)}</div><div class="muted small">${r.id} · ${dmy(r.date)} · ${esc(r.by)}</div></div><span class="status ${r.status === "Aprobado" ? "st-cerrado" : "st-curso"}">${r.status}</span><button class="btn btn-sm" data-rpt="${r.id}">Descargar</button></div>`).join("")}</div>
-          <div class="note" style="margin-top:10px">Los borradores para la autoridad deben ser revisados y aprobados por el responsable ambiental antes de enviarse. Confia aporta evidencia; el cumplimiento sigue siendo responsabilidad de la empresa.</div>
-        </div>
-        <div class="card">
           <div class="card-head"><div><h2>Evidencia y trazabilidad</h2><div class="sub">Cadena de registros con sello de tiempo (ilustrativa)</div></div></div>
           <div class="list" id="evid"></div>
         </div>
-      </div>`;
+      </div>
+      </div></details>`;
     chainHashes();
     $("#evid").innerHTML = allLog().slice(0, 6).map((e) => `<div class="list-item"><span class="mono muted" style="white-space:nowrap">${dt(e.t)}</span><div class="grow"><div class="small">${esc(e.text)}</div><div class="hash">huella: ${e.hash.slice(0, 32)}</div></div></div>`).join("");
     $("#expCsv").addEventListener("click", exportCsv);
@@ -739,7 +699,7 @@
     $$("[data-rpt]", v).forEach((b) => b.addEventListener("click", () => exportReport(b.dataset.rpt)));
   };
   function exportCsv() {
-    const rows = [["# DATOS FICTICIOS DE DEMOSTRACIÓN - Confia - no son mediciones reales"], ["fecha_hora", "estacion", "parametro", "valor", "unidad"]];
+    const rows = [["# DATOS FICTICIOS DE DEMOSTRACIÓN - ConfIA - no son mediciones reales"], ["fecha_hora", "estacion", "parametro", "valor", "unidad"]];
     D.STATIONS.forEach((s) => D.PARAMS.forEach((p) => D.series[s.id][p.id].slice(-168).forEach((d) => rows.push([d.t.toISOString(), s.id, p.name, d.v == null ? "" : d.v.toFixed(p.dec), p.unit]))));
     download("confia-demo-lecturas-7d.csv", rows.map((r) => r.join(";")).join("\n"), "text/csv");
     toast("CSV de demostración descargado");
@@ -784,7 +744,7 @@
     const TYPE = { alerta: ["Alerta", "#e0701f"], incidente: ["Incidente", "#7a1f3d"], accion: ["Acción", "#068176"], decision: ["Decisión", "#475d2e"], info: ["Información", "#9aa7a1"], config: ["Configuración", "#697431"] };
     const entries = allLog().filter((e) => logUI.inc === "todos" || e.inc === logUI.inc);
     v.innerHTML = `
-      <div class="page-head"><div><h1>Bitácora e incidentes</h1><p>Cronología de alertas, acciones y decisiones con responsables. Cada registro queda con sello de tiempo, usuario y huella encadenada para auditoría (en esta demo se guarda solo en tu navegador).</p></div>
+      <div class="page-head"><div><h1>Bitácora</h1><p>Qué pasó, quién lo revisó y qué se decidió, en orden. Cada registro queda con fecha, hora y responsable (en esta demo se guarda solo en tu navegador).</p></div>
         <div class="row"><button class="btn btn-accent" id="newDec">+ Registrar decisión</button></div></div>
       <div class="card">
         <div class="card-head"><h2>Incidentes</h2></div>
@@ -829,7 +789,7 @@
       body.innerHTML = `<div class="card"><div class="card-head"><h2>Estaciones de monitoreo</h2><button class="btn btn-sm btn-primary" data-demo>+ Agregar estación</button></div>
         <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nombre</th><th>Rol</th><th class="r">Km cauce</th><th>Estado</th><th class="r">Batería</th><th>Señal</th><th>Calibración</th></tr></thead><tbody>
         ${D.STATIONS.map((s) => `<tr><td class="mono">${s.id}</td><td><strong>${esc(s.name)}</strong></td><td>${esc(s.role)}</td><td class="r num">${s.km == null ? "afluente" : fmt(s.km, 1)}</td><td class="${s.status === "operativa" ? "st-ok" : "st-mant"}">${s.status}</td><td class="r num">${s.battery}%</td><td>${esc(s.signal)}</td><td>${dmy(D.ago(-s.lastCal * 24))}</td></tr>`).join("")}
-        </tbody></table></div><div class="caution">ⓘ Estaciones y kilometrajes ficticios. Confia no se conecta a sensores reales en esta demostración.</div></div>`;
+        </tbody></table></div><div class="caution">ⓘ Estaciones y kilometrajes ficticios. ConfIA no se conecta a sensores reales en esta demostración.</div></div>`;
     } else if (cfg.tab === "sensores") {
       body.innerHTML = `<div class="card"><div class="card-head"><h2>Sensores por estación</h2></div><div class="table-wrap"><table><thead><tr><th>Estación</th>${D.PARAMS.map((p) => `<th>${p.short || p.name}</th>`).join("")}</tr></thead><tbody>
         ${D.STATIONS.map((s) => `<tr><td><strong>${s.id}</strong></td>${D.PARAMS.map((p) => { const off = s.status === "mantención"; const flaky = s.id === "EM-02" && (p.id === "cond"); return `<td class="${off ? "st-mant" : flaky ? "st-off" : "st-ok"}">${off ? "◐ Mant." : flaky ? "◌ Intermit." : "● OK"}</td>`; }).join("")}</tr>`).join("")}
@@ -879,20 +839,21 @@
   };
 
   /* ---------- router ---------- */
-  const TITLES = { propuesta: "Confia", dashboard: "Panorama", mapa: "Mapa de cuenca", alertas: "Alertas", analisis: "Análisis e IA", cumplimiento: "Cumplimiento y reportes", bitacora: "Bitácora e incidentes", configuracion: "Configuración" };
+  const TITLES = { inicio: "Inicio", propuesta: "Inicio", dashboard: "Hoy", mapa: "Mapa de cuenca", alertas: "Alertas", analisis: "Análisis e IA", cumplimiento: "Cumplimiento y reportes", bitacora: "Bitácora e incidentes", configuracion: "Configuración" };
   let current = null;
   function render() {
-    const route = (location.hash.replace(/^#\/?/, "") || "dashboard").split("?")[0];
-    const name = views[route] ? route : "dashboard";
+    const route = (location.hash.replace(/^#\/?/, "") || "inicio").split("?")[0];
+    const name = views[route] ? route : "inicio";
     const v = $("#view");
     const sameView = current === name;
     current = name;
     v._resize = null;
     C.hideTip();
     views[name](v);
-    $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === name));
+    $$("#nav a").forEach((a) => a.classList.toggle("active", a.dataset.route === name || (name === "propuesta" && a.dataset.route === "inicio")));
+    document.body.classList.toggle("on-cover", name === "inicio" || name === "propuesta");
     $("#pageTitle").textContent = TITLES[name];
-    document.title = `${TITLES[name]} · Confia (demo)`;
+    document.title = `${TITLES[name]} · ConfIA (demo)`;
     $("#navAlertCount").textContent = activeAlerts().filter((a) => a.level !== "verde").length || "";
     $("#sidebar").classList.remove("open");
     if (!sameView && !alertsUI.open) window.scrollTo(0, 0);
@@ -914,7 +875,7 @@
     navigator.serviceWorker.register("sw.js").catch(() => {});
   }
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); deferredPrompt = e; if (!standalone) instBtn.hidden = false; });
-  addEventListener("appinstalled", () => { instBtn.hidden = true; deferredPrompt = null; toast("Confia quedó instalada como app"); });
+  addEventListener("appinstalled", () => { instBtn.hidden = true; deferredPrompt = null; toast("ConfIA quedó instalada como app"); });
   instBtn.addEventListener("click", async () => {
     if (!deferredPrompt) return;
     deferredPrompt.prompt();
@@ -924,9 +885,9 @@
   window.confiaInstall = () => {
     if (deferredPrompt) return instBtn.click();
     const ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    openModal("Instalar Confia como app", ios
-      ? `<p>En iPhone o iPad, abre Confia en <strong>Safari</strong>, toca <strong>Compartir</strong> y elige <strong>Agregar a pantalla de inicio</strong>.</p>`
-      : `<p>Abre Confia desde su dirección web en <strong>Chrome</strong> o <strong>Edge</strong>.</p><ul class="nolist"><li><strong>Computador:</strong> ícono de instalar en la barra de direcciones, o menú ⋮ → <em>Instalar Confia</em>.</li><li><strong>Android:</strong> menú ⋮ → <em>Instalar app</em> o <em>Agregar a pantalla de inicio</em>.</li></ul>${standalone ? '<p class="muted">Ya estás usando Confia como app.</p>' : ""}`);
+    openModal("Instalar ConfIA como app", ios
+      ? `<p>En iPhone o iPad, abre ConfIA en <strong>Safari</strong>, toca <strong>Compartir</strong> y elige <strong>Agregar a pantalla de inicio</strong>.</p>`
+      : `<p>Abre ConfIA desde su dirección web en <strong>Chrome</strong> o <strong>Edge</strong>.</p><ul class="nolist"><li><strong>Computador:</strong> ícono de instalar en la barra de direcciones, o menú ⋮ → <em>Instalar ConfIA</em>.</li><li><strong>Android:</strong> menú ⋮ → <em>Instalar app</em> o <em>Agregar a pantalla de inicio</em>.</li></ul>${standalone ? '<p class="muted">Ya estás usando ConfIA como app.</p>' : ""}`);
   };
   render();
 })();

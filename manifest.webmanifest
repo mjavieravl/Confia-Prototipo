@@ -1,6 +1,6 @@
 {
-  "name": "Confia · Inteligencia hídrica para la gran minería",
-  "short_name": "Confia",
+  "name": "ConfIA · Inteligencia hídrica para la gran minería",
+  "short_name": "ConfIA",
   "description": "Monitoreo ambiental y alerta temprana de calidad del agua para gran minería. Demostración con datos ficticios.",
   "lang": "es",
   "start_url": "./#/dashboard",

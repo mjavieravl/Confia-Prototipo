@@ -1,4 +1,4 @@
-/* Confia · datos de demostración.
+/* ConfIA · datos de demostración.
  * TODO lo que hay aquí es FICTICIO o ILUSTRATIVO: estaciones, coordenadas esquemáticas,
  * lecturas, umbrales, tiempos de traslado, personas y receptores. No representa mediciones
  * reales, límites normativos validados ni el estado ambiental de ninguna operación.
@@ -205,10 +205,10 @@
   ];
 
   const LOG = [
-    { t: ago(0, 12), type: "alerta", text: "Confia generó la alerta AL-0142 (naranja) por manganeso en EM-03.", by: "Sistema", inc: "INC-2026-031" },
+    { t: ago(0, 12), type: "alerta", text: "ConfIA generó la alerta AL-0142 (naranja) por manganeso en EM-03.", by: "Sistema", inc: "INC-2026-031" },
     { t: ago(0, 10), type: "incidente", text: "Se abrió el incidente INC-2026-031 y se asignó a Valentina Rojas.", by: "Matías Fuentes", inc: "INC-2026-031" },
     { t: ago(0, 6), type: "accion", text: "Se solicitó al laboratorio externo (ficticio) análisis prioritario de muestra de contraste en EM-03.", by: "Valentina Rojas", inc: "INC-2026-031" },
-    { t: ago(1, 40), type: "alerta", text: "Confia generó la alerta AL-0141 (rojo · calidad del dato) por cortes de señal en EM-02.", by: "Sistema", inc: "INC-2026-030" },
+    { t: ago(1, 40), type: "alerta", text: "ConfIA generó la alerta AL-0141 (rojo · calidad del dato) por cortes de señal en EM-02.", by: "Sistema", inc: "INC-2026-030" },
     { t: ago(1, 30), type: "accion", text: "Se despachó técnico de instrumentación a EM-02. Muestreo manual de respaldo activado.", by: "Lucía Muñoz", inc: "INC-2026-030" },
     { t: ago(18), type: "info", text: "EM-06 pasó a estado de mantención programada.", by: "Lucía Muñoz", inc: null },
     { t: ago(170), type: "config", text: "Umbral preventivo de manganeso actualizado a 0,10 mg/L (versión 3). Motivo: alinear con referencia interna (ilustrativa).", by: "Javier Soto", inc: null },

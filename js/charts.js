@@ -1,4 +1,4 @@
-/* Confia · gráficos SVG livianos (sin dependencias) */
+/* ConfIA · gráficos SVG livianos (sin dependencias) */
 (function () {
   "use strict";
   const NS = "http://www.w3.org/2000/svg";

@@ -1,7 +1,8 @@
-/* Confia · service worker: permite instalar la app y usarla sin conexión */
-const CACHE = "confia-v1";
+/* ConfIA · service worker: permite instalar la app y usarla sin conexión */
+const CACHE = "confia-v4";
 const SHELL = ["./", "./index.html", "./css/styles.css", "./js/data.js", "./js/charts.js", "./js/app.js",
-  "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png"];
+  "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/icon-180.png",
+  "./img/cordillera-faena.jpg", "./img/rio.jpg", "./img/invierno-faena.jpg", "./img/rajo-aereo.jpg", "./img/logo-confia-blanco.svg", "./img/favicon.svg"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
