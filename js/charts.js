@@ -53,7 +53,8 @@
     const pad = (hi - lo) * 0.1 || Math.abs(hi) * 0.1 || 1;
     lo -= pad; hi += pad;
     if (opts.zeroBase && lo > 0) lo = 0;
-    const { ticks } = niceTicks(lo, hi, 4);
+    const { ticks, step } = niceTicks(lo, hi, 4);
+    const autoDec = Math.min(opts.dec, Math.max(0, -Math.floor(Math.log10(step) + 1e-9)));
     lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
     const t0 = data[0].t.getTime(), t1 = data[data.length - 1].t.getTime();
     const X = (t) => m.l + ((t - t0) / (t1 - t0 || 1)) * iw;
@@ -63,7 +64,7 @@
     ticks.forEach((tv) => {
       el("line", { x1: m.l, x2: W - m.r, y1: Y(tv), y2: Y(tv), class: "grid-line" }, svg);
       const tx = el("text", { x: m.l - 8, y: Y(tv) + 4, "text-anchor": "end", class: "axis-text" }, svg);
-      tx.textContent = fmt(tv, opts.tickDec != null ? opts.tickDec : Math.min(opts.dec, 3));
+      tx.textContent = fmt(tv, opts.tickDec != null ? opts.tickDec : autoDec);
     });
     // eje x
     const nx = W < 420 ? 3 : 6;

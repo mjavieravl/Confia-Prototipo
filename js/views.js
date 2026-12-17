@@ -57,7 +57,7 @@
             <button class="co-card" data-co="${c.id}" aria-label="Entrar como ${esc(c.name)}">
               <img src="${c.photo}" alt="" loading="lazy"/>
               <div class="co-body">
-                <span class="co-region">${esc(c.region)}</span>
+                ${c.real ? `<span class="co-real">Caso real · contexto público al ${esc(c.cutoff)}</span>` : ""}<span class="co-region">${esc(c.region)}</span>
                 <h2>${esc(c.name)}</h2>
                 <p class="co-faena">${esc(c.faena)} · cuenca ${esc(c.cuenca)}</p>
                 <p>${esc(c.tagline)}</p>
@@ -66,7 +66,7 @@
               </div>
             </button>`).join("")}
         </div>
-        <p class="pick-note">Empresas, faenas, personas y datos son ficticios, creados para esta demostración.</p>
+        <p class="pick-note">Minera Cordillera Andina, Minera Desierto Alto y Minera Valle Verde son ficticias. El espacio de Anglo American usa noticias y comunicados públicos con sus fuentes; las lecturas de sensores, alertas y usuarios son simulados. ConfIA no está conectada a sistemas de Anglo American ni está afiliada a la empresa.</p>
       </section>`;
     $$(".co-card", v).forEach((b) => b.addEventListener("click", () => {
       A.pickedCompany = b.dataset.co;
@@ -87,7 +87,7 @@
         <form class="login-form" id="loginForm" novalidate>
           <a class="back-link" href="#/empresa">${ic("atras")} Cambiar empresa</a>
           <h1>Iniciar sesión</h1>
-          <p class="muted">Es una demo: escribe cualquier usuario y contraseña. No uses tu contraseña real; no se guarda ni se envía a ningún lado.</p>
+          <p class="muted">Es una demo: escribe cualquier usuario y contraseña. No uses tu contraseña real; no se guarda ni se envía a ningún lado.</p>${c.real ? `<p class="note">Espacio de demostración preparado por ConfIA con contexto público. No es un sistema de Anglo American ni da acceso a nada de la empresa.</p>` : ""}
           <label class="field">Correo o usuario<input name="user" type="text" autocomplete="off" placeholder="nombre@empresa.cl"/></label>
           <label class="field">Contraseña<input name="pass" type="password" autocomplete="off" placeholder="cualquier cosa"/></label>
           <fieldset class="roles"><legend>Entrar con el rol de</legend>
@@ -247,7 +247,7 @@
     const d = D();
     const s = A.S(id);
     if (!s) { v.innerHTML = A.empty("Punto no encontrado", `No existe el punto ${esc(id)} en esta faena.`, `<a class="btn" href="#/puntos">Volver a puntos</a>`); return; }
-    const ui = (V.punto.ui = V.punto.ui && V.punto.ui.st === id ? V.punto.ui : { st: id, p: s.params.includes("nivel") ? "nivel" : s.params.find((p) => A.levelFor(id, p, (A.latest(id, p) || {}).v) !== "verde" && A.instState(id, p) === "ok") || s.params[0], h: 72 });
+    const ui = (V.punto.ui = V.punto.ui && V.punto.ui.st === id ? V.punto.ui : { st: id, p: s.params.includes("nivel") ? "nivel" : s.params.find((p) => A.levelFor(id, p, (A.latest(id, p) || {}).v) !== "verde" && A.instState(id, p) === "ok") || s.params[0], h: d.co.evidenceHours || 72 });
     const inst = A.stationInst(id), lv = A.stationEnv(id);
     const ref = d.STATIONS.find((x) => x.km === 0 && x.line === "main");
     const al = A.alerts().filter((a) => A.isActive(a) && a.station === id);
@@ -377,6 +377,49 @@
     });
   };
 
+  V.contingencia = function (v) {
+    const d = D(), co = d.co, S = co.sources;
+    const facts = [
+      ["pH 3,81", "en el río San Francisco, bajo el mínimo de 5,5 para riego (muestras del 26 nov, estudio municipal)", S.cnn],
+      ["54,5 veces", "el límite de riego para manganeso en el río San Francisco; cobre 42,1 veces (mismo estudio)", S.cnn],
+      ["7,7 veces", "el límite de riego para manganeso en el Mapocho, Camino El Bajo; siete metales sobre la norma", S.cnn],
+      ["6 de 8", "plantas de Aguas Cordillera detenidas preventivamente desde el 1 dic; suministro con traspasos desde el Maipo", S.bb1],
+      ["≈17 mg/L", "manganeso reportado por Aguas Andinas el 14 dic, frente a 0,74 mg/L antes de la contingencia", S.df14],
+      ["7 y 2", "fiscalizaciones en terreno de la SMA y sets de medidas urgentes y transitorias (MUT)", S.bb16]
+    ];
+    const tl = A.log().filter((e) => e.by === "fuente").reverse();
+    const mut = [
+      ["Reportes diarios de caudal y caracterización fisicoquímica en la planta de neutralización y en 5 puntos del río San Francisco", "Diario, hasta al menos 7 días después del cese total de descargas", "Puntos SF-1 a SF-5 con frescura de datos visible; borrador de reporte con aprobación", "#/puntos"],
+      ["Programa de Vigilancia Operacional del sistema de conducción de flujos (botadero, planta de cátodos, neutralización y yesos)", "3 días hábiles desde la notificación", "Acciones con responsable, plazo y evidencia en la bitácora", "#/bitacora?tab=acciones"],
+      ["Plan de Manejo y Control con medidas preventivas ante clima y fallas operacionales", "5 días hábiles desde la notificación", "Umbrales versionados y alertas que no se cierran sin condición verificable", "#/umbrales"]
+    ];
+    v.innerHTML = `
+      <div class="page-top"><div><h1>Contingencia Los Bronces</h1><p class="lead">Lo que se sabe públicamente al ${esc(co.cutoff)}, con su fuente, y cómo ConfIA podría apoyar el seguimiento.</p></div>
+        ${A.can("report") ? `<button class="btn btn-primary" id="rptDaily">Preparar borrador de reporte diario</button>` : ""}</div>
+      <div class="banner info">${ic("advertencia")}<span>Las cifras de esta página vienen de las noticias y comunicados enlazados. <strong>Las lecturas de los puntos SF-1 a MP-1, las alertas y los usuarios del resto de la app son simulados</strong> a partir de esa cronología; no son mediciones de Anglo American ni de una autoridad. ConfIA no está conectada a la empresa.</span></div>
+      <div class="facts-grid">${facts.map(([n, t, src]) => `<div class="fact"><span class="fact-n">${n}</span><p>${esc(t)}</p>${A.srcLink(src)}</div>`).join("")}</div>
+      <div class="sum-grid">
+        <section class="card"><h2>Cronología pública</h2>
+          <ol class="timeline">${tl.map((e) => `<li class="tl"><span class="tl-time">${A.dt(e.t)}</span><div>${esc(e.text)}<div class="small">${A.srcLink(e.src)}</div></div></li>`).join("")}</ol></section>
+        <section class="stack">
+          <section class="card"><h2>Pendiente al corte</h2><ul class="ticks">
+            <li>La SMA anunció una conferencia para hoy, 17 dic, a las 12:30, con los resultados de su investigación. No está incluida aquí.</li>
+            <li>El Gobierno anunció que la SMA formulará cargos; si son graves o gravísimos, la ley contempla revocación de la RCA, clausura o multas de hasta 10.000 UTA.</li>
+            <li>Los antecedentes fueron enviados al Ministerio Público el 7 dic; los municipios de Lo Barnechea, Vitacura y Las Condes evalúan acciones legales.</li>
+            <li>Las plantas de agua potable del Mapocho siguen detenidas hasta que el río recupere su calidad.</li></ul>
+            <p class="small">${A.srcLink(S.df14)} · ${A.srcLink(S.tc16)}</p></section>
+          <section class="card"><h2>Antecedentes</h2>
+            <p>En diciembre de 2024 la SMA ya había formulado cuatro cargos a Los Bronces: drenajes ácidos del depósito de estériles Donoso, restitución de aguas ácidas, infiltraciones en el tranque Las Tórtolas y <strong>no transmitir a tiempo ni completos los datos de vigilancia del agua</strong>.</p><p class="small">${A.srcLink(S.sma24)}</p>
+            <p>En septiembre de 2026 comenzó el suministro de agua desalada a Los Bronces (acuerdo de hasta 500 L/s, más del 45 % de sus necesidades), con la meta de dejar de usar agua fresca en 2030.</p><p class="small">${A.srcLink(S.aa928)}</p></section>
+        </section>
+      </div>
+      <section class="card"><h2>Lo que exige la autoridad y cómo lo apoya ConfIA</h2>
+        <div class="table-wrap"><table class="tbl"><thead><tr><th>Medida urgente y transitoria (SMA)</th><th>Plazo</th><th>Apoyo en ConfIA</th></tr></thead>
+        <tbody>${mut.map(([m, p, c, href]) => `<tr><td>${esc(m)}</td><td>${esc(p)}</td><td><a href="${href}">${esc(c)}</a></td></tr>`).join("")}</tbody></table></div>
+        <p class="small">${A.srcLink(S.sma7)}</p></section>`;
+    $("#rptDaily", v) && $("#rptDaily", v).addEventListener("click", () => A.act.newReport("AL-A11"));
+  };
+
   /* =================== RESPUESTA =================== */
   const AF = (A.AF = { vista: "activas", st: "", param: "", lvl: "", status: "", resp: "", from: "", scroll: 0 });
   V.alertas = function (v, arg, query) {
@@ -467,7 +510,7 @@
             ${a.closure ? `<div class="note"><strong>Cierre:</strong> ${esc(a.closure)}${a.closedBy ? " — " + esc(a.closedBy) : ""}</div>` : ""}
             <p class="small caution">Una alerta es una señal para revisar. No confirma contaminación ni reemplaza el laboratorio.</p>
           </section>
-          <section class="card"><div class="card-head"><div><h2 class="sec-n">2. Evidencia</h2><div class="sub">${esc(A.pName(a.param))} en ${a.station}, últimos 3 días · ${esc(A.P(a.param).unit || "sin unidad")} · fechas en hora local</div></div></div>
+          <section class="card"><div class="card-head"><div><h2 class="sec-n">2. Evidencia</h2><div class="sub">${esc(A.pName(a.param))} en ${a.station}, últimos ${d.co.evidenceHours ? "30" : "3"} días${d.co.real ? " · serie SIMULADA según la cronología pública" : ""} · ${esc(A.P(a.param).unit || "sin unidad")} · fechas en hora local</div></div></div>
             <div id="evChart"></div>${A.legend()}
             ${inst !== "ok" ? `<p class="small warn-t">${ic(A.INST[inst].icon)} ${inst === "sospechoso" ? "Las últimas lecturas son sospechosas (valor fijo). No las uses para decidir." : "Los tramos sin línea son períodos sin datos."}</p>` : ""}</section>
           <section class="card"><h2 class="sec-n">3. Contexto</h2>
@@ -495,7 +538,7 @@
           : `<p>Esta alerta está <strong>${A.MG[a.status].toLowerCase()}</strong> y queda en el historial.</p>${btn("report", "Preparar borrador de informe", "", true, "")}${btn("entry", "Agregar entrada a la bitácora", "", true, "")}`}
         </aside>
       </div>`;
-    const draw = () => A.chartFor($("#evChart", v), a.station, a.param, 72, 240);
+    const draw = () => A.chartFor($("#evChart", v), a.station, a.param, d.co.evidenceHours || 72, 240);
     draw(); v._resize = draw;
     A.bindMap($("#alMap", v), (sid) => (location.hash = "#/punto/" + sid));
     const map = { ack: () => A.act.ack(a), assign: () => A.act.assign(a), lab: () => A.act.lab(a), action: () => A.act.decision(a), report: () => A.act.newReport(a.id), close: () => A.act.close(a), discard: () => A.act.discard(a), entry: () => A.act.entry() };
@@ -523,7 +566,7 @@
   }
   function tlItem(e) {
     const role = A.entryRole(e);
-    return `<li class="tl"><span class="tl-time">${A.dt(e.t)}</span><div><strong>${esc(e.action)}</strong> · ${esc(A.entryWho(e))}${role ? ` <span class="muted">(${CF.ROLES[role].name})</span>` : ""}<div>${esc(e.text)}</div>${e.reason ? `<div class="small muted">Motivo: ${esc(e.reason)}</div>` : ""}${e.evidence && e.evidence.length ? `<div class="small muted">${ic("archivo")} ${esc(e.evidence.join(", "))}</div>` : ""}</div></li>`;
+    return `<li class="tl"><span class="tl-time">${A.dt(e.t)}</span><div><strong>${esc(e.action)}</strong> · ${esc(A.entryWho(e))}${role ? ` <span class="muted">(${CF.ROLES[role].name})</span>` : ""}<div>${esc(e.text)}</div>${e.reason ? `<div class="small muted">Motivo: ${esc(e.reason)}</div>` : ""}${e.evidence && e.evidence.length ? `<div class="small muted">${ic("archivo")} ${esc(e.evidence.join(", "))}</div>` : ""}${e.src ? `<div class="small">${A.srcLink(e.src)}</div>` : ""}</div></li>`;
   }
   function bindItems(v) {
     $$("[data-lab]", v).forEach((b) => b.addEventListener("click", () => { if (!A.can("lab") && !A.can("complete")) return; A.act.labStep(A.labs().find((x) => x.id === b.dataset.lab)); }));
@@ -557,10 +600,10 @@
       <section class="card"><div class="table-wrap"><table class="tbl log">
         <thead><tr><th>N.º</th><th>Fecha y hora</th><th>Usuario y rol</th><th>Acción o decisión</th><th>Referencias</th><th>Huella</th><th></th></tr></thead>
         <tbody>${list.map((e) => { const role = A.entryRole(e); return `<tr><td class="mono">${e.id}</td><td class="nowrap">${A.dt(e.t)}</td><td>${esc(A.entryWho(e))}${role ? `<div class="muted small">${CF.ROLES[role].name}</div>` : ""}</td>
-          <td><strong>${esc(e.action)}</strong><div>${esc(e.text)}</div>${e.reason ? `<div class="small muted">Motivo: ${esc(e.reason)}</div>` : ""}${e.evidence && e.evidence.length ? `<div class="small muted">${ic("archivo")} ${esc(e.evidence.join(", "))}</div>` : ""}${corrected[e.id] ? `<div class="small warn-t">Corregida por ${corrected[e.id]}</div>` : ""}</td>
+          <td><strong>${esc(e.action)}</strong><div>${esc(e.text)}</div>${e.reason ? `<div class="small muted">Motivo: ${esc(e.reason)}</div>` : ""}${e.evidence && e.evidence.length ? `<div class="small muted">${ic("archivo")} ${esc(e.evidence.join(", "))}</div>` : ""}${corrected[e.id] ? `<div class="small warn-t">Corregida por ${corrected[e.id]}</div>` : ""}${e.src ? `<div class="small">${A.srcLink(e.src)}</div>` : ""}</td>
           <td class="small">${e.alert ? `<a href="#/alerta/${e.alert}">${e.alert}</a>` : ""}${e.station ? `<div><a href="#/punto/${e.station}">${e.station}</a></div>` : ""}${e.corrects ? `<div>Corrige ${e.corrects}</div>` : ""}</td>
           <td class="mono small" title="Huella encadenada ilustrativa">${e.hash.slice(0, 8)}</td>
-          <td class="nowrap">${e.by !== "sistema" ? `<button class="btn btn-sm" data-cor="${e.id}">Corregir</button>` : ""}${e.alert && A.can("report") ? ` <button class="btn btn-sm" data-rpt="${e.alert}">Informe</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="7">${A.empty("Sin entradas con estos filtros", "Cambia las fechas o filtros.")}</td></tr>`}</tbody></table></div>
+          <td class="nowrap">${e.by !== "sistema" && e.by !== "fuente" ? `<button class="btn btn-sm" data-cor="${e.id}">Corregir</button>` : ""}${e.alert && A.can("report") ? ` <button class="btn btn-sm" data-rpt="${e.alert}">Informe</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="7">${A.empty("Sin entradas con estos filtros", "Cambia las fechas o filtros.")}</td></tr>`}</tbody></table></div>
         <p class="small muted">La huella encadena cada entrada con la anterior para mostrar que no se alteraron. Es ilustrativa: en producción se usaría un registro inalterable real.</p></section>` : ""}
       ${BF.tab === "acciones" ? `<section class="card">${acts.length ? `<ul class="items">${acts.map((x) => actItem(x).replace("<li>", `<li><a class="small" href="#/alerta/${x.alert}">${x.alert}</a> `)).join("")}</ul>` : A.empty("Sin acciones abiertas", "Todas las acciones están verificadas.")}</section>` : ""}
       ${BF.tab === "muestras" ? `<section class="card">${labs.length ? `<ul class="items">${labs.map((x) => labItem(x).replace("<li>", `<li><a class="small" href="#/alerta/${x.alert}">${x.alert}</a> `)).join("")}</ul>` : A.empty("Sin muestras registradas", "Las muestras se solicitan desde el detalle de una alerta.")}</section>` : ""}`;

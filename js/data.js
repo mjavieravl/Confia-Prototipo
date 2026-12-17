@@ -405,7 +405,152 @@
     lastLab: { "VV-02": "Hace 21 días: SO₄ 128 mg/L, pH 7,3 (laboratorio ficticio).", "VV-04": "Hace 17 días: turbidez 11 NTU." }
   };
 
-  const COMPANIES = [andes, norte, sur];
+  /* ================== ANGLO AMERICAN · LOS BRONCES (contexto público real) ==================
+   * La cronología y las cifras de "contexto público" vienen de noticias y comunicados citados con su enlace
+   * (corte: 17 dic 2026, 10:00 hora de Chile). Las SERIES DE SENSORES, ALERTAS y USUARIOS son SIMULADOS:
+   * imitan la cronología pública pero no son mediciones de Anglo American ni de ninguna autoridad.
+   * ConfIA no está conectada a sistemas de Anglo American ni está afiliada a la empresa. */
+  const hAt = (iso) => (NOW.getTime() - new Date(iso).getTime()) / HOUR;
+  const shape = (h, start, rise, tau) => { const x = start - h; if (x < 0) return 0; return x < rise ? x / rise : Math.exp(-(x - rise) / tau); };
+  const E1 = "2026-11-25T18:00:00-03:00", E2 = "2026-12-11T10:00:00-03:00";
+  const SRC = {
+    bb1: { name: "BioBioChile, 1 dic 2026", url: "https://www.biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/01/anglo-american-atribuye-emergencia-en-los-bronces-a-deshielos-y-descarta-riesgo-ambiental.shtml" },
+    sma7: { name: "SMA, nota oficial (MUT)", url: "https://portal.sma.gob.cl/index.php/sma-dicta-nuevas-medidas-urgentes-a-anglo-american-por-contingencia-en-los-bronces-y-avanza-con-expediente-de-investigacion/" },
+    red: { name: "REDIMIN, 15 dic 2026", url: "https://www.redimin.cl/los-bronces-sma-revela-danos-en-el-sistema-de-neutralizacion-y-municipios-exigen-un-plan-de-contingencia" },
+    df14: { name: "Diario Financiero, 14 dic 2026", url: "https://www.df.cl/empresas/actualidad/los-bronces-sma-detecta-nueva-descarga-y-fiscalia-abre-investigacion-penal" },
+    aa12: { name: "Anglo American Chile, 12 dic 2026", url: "https://chile.angloamerican.com/es-es/medios/noticias/pr-2026/2026-12-12" },
+    cnn: { name: "CNN Chile, 16 dic 2026", url: "https://www.cnnchile.com/pais/estudio-de-lo-barnechea-detecta-siete-metales-sobre-los-limites-para-riego-en-el-rio-mapocho-son-antecedentes-profundamente-preocupantes/" },
+    bb16: { name: "BioBioChile, 16 dic 2026", url: "https://biobiochile.cl/noticias/nacional/region-metropolitana/2026/12/16/gobierno-confirma-cargos-contra-anglo-american-por-emergencia-en-los-bronces-que-afecto-al-rio-mapocho.shtml" },
+    tc16: { name: "The Clinic, 16 dic 2026", url: "https://www.theclinic.cl/2026/12/16/gobierno-anuncia-cargos-contra-anglo-american-tras-detectar-nuevas-descargas-de-liquidos-acidos-en-afluente-del-rio-mapocho" },
+    aa928: { name: "Anglo American Chile, 28 sep 2026", url: "https://chile.angloamerican.com/es-es/medios/noticias/pr-2026/2026-09-28" },
+    sma24: { name: "SMA, 23 dic 2024 (cargos previos)", url: "https://portal.sma.gob.cl/index.php/sma-formula-cuatro-cargos-en-contra-de-la-empresa-anglo-american-sur-s-a-titular-del-proyecto-minero-los-bronces-por-incumplimientos-a-sus-permisos-ambientales/" }
+  };
+  const anglo = {
+    id: "anglo",
+    real: true,
+    name: "Anglo American",
+    faena: "Los Bronces",
+    region: "Región Metropolitana · Lo Barnechea",
+    cuenca: "Río Mapocho",
+    photo: "img/rio.jpg",
+    tagline: "Caso con contexto público real: contingencia en Los Bronces que afecta al estero San Francisco y al río Mapocho desde el 25 de noviembre de 2026.",
+    needs: ["Contener descargas al estero San Francisco", "Reportes diarios exigidos por la SMA (5 puntos)", "Manganeso, cobre y pH aguas abajo, hasta las plantas de agua del Mapocho"],
+    module: { route: "contingencia", name: "Contingencia Los Bronces" },
+    cutoff: "17 dic 2026, 10:00 (hora de Chile)",
+    evidenceHours: 720,
+    baselineEnd: "2026-11-25T18:00:00-03:00",
+    sources: SRC,
+    seed: 2512,
+    params: {
+      ph: { base: 7.4, sd: 0.05, thr: { min: 5.5, max: 9 }, warn: { min: 6, max: 8.5 }, source: "Sensor en línea (simulado)" },
+      cond: { base: 520, sd: 14, thr: { max: 1500 }, warn: { max: 750 }, source: "Sensor en línea (simulado)" },
+      turb: { base: 8, sd: 1, thr: { max: 50 }, warn: { max: 25 }, source: "Sensor en línea (simulado)" },
+      caudal: { base: 1.6, sd: 0.05, thr: {}, warn: {}, source: "Sensor de nivel (simulado)" },
+      temp: { base: 8, sd: 0.25, thr: { max: 15 }, warn: { max: 12 }, source: "Sensor en línea (simulado)" },
+      mn: { base: 0.05, sd: 0.005, thr: { max: 0.2 }, warn: { max: 0.15 }, source: "Analizador + laboratorio (simulado) · referencia NCh 1333 riego" },
+      cu: { base: 0.03, sd: 0.004, thr: { max: 0.2 }, warn: { max: 0.15 }, source: "Analizador + laboratorio (simulado) · referencia NCh 1333 riego" }
+    },
+    trib: { len: 9, joinKm: 16.5, name: "Río Molina" },
+    stations: [
+      { id: "SF-1", name: "San Francisco alto", role: "Referencia aguas arriba de la descarga", x: 845, y: 120, line: "main", km: 0, battery: 94, signal: "Buena", lastCal: 5, k: 0, mult: { caudal: 0.6 } },
+      { id: "SF-2", name: "Bajo planta de neutralización", role: "Punto de control 1 de 5 (MUT)", x: 735, y: 205, line: "main", km: 3.2, battery: 90, signal: "Buena", lastCal: 3, k: 1, mult: { caudal: 0.7 } },
+      { id: "SF-3", name: "San Francisco · sector diques", role: "Punto de control 2 de 5 (MUT)", x: 680, y: 250, line: "main", km: 5.5, battery: 88, signal: "Buena", lastCal: 3, k: 0.85, mult: { caudal: 0.75 } },
+      { id: "SF-4", name: "San Francisco medio", role: "Punto de control 3 de 5 (MUT)", x: 620, y: 290, line: "main", km: 7.4, battery: 91, signal: "Buena", lastCal: 4, k: 0.7, mult: { caudal: 0.8 } },
+      { id: "SF-5", name: "San Francisco bajo", role: "Punto de control 4 de 5 (MUT)", x: 545, y: 330, line: "main", km: 12, battery: 86, signal: "Buena", lastCal: 4, k: 0.5, mult: { caudal: 0.9 } },
+      { id: "MP-1", name: "Mapocho · Camino El Bajo", role: "Control en el Mapocho tras la confluencia con el Molina", x: 400, y: 400, line: "main", km: 22.5, battery: 92, signal: "Buena", lastCal: 6, k: 0.14, mult: { caudal: 1.8, mn: 2.4, cu: 1.6 } }
+    ],
+    receptors: [
+      { id: "R-AC", type: "Captaciones de plantas de agua potable", name: "Plantas del Mapocho (Aguas Cordillera)", x: 320, y: 440, line: "main", km: 26, pop: null, use: "Agua potable de Lo Barnechea, Vitacura y Las Condes. 6 de 8 plantas detenidas preventivamente desde el 1 dic; suministro con traspasos desde el Maipo (fuente pública).", contact: "Sanitaria" },
+      { id: "R-RIEGO", type: "Canales de riego", name: "Canales de riego del Mapocho", x: 250, y: 470, line: "main", km: 30.5, pop: null, use: "Riego. Según The Clinic (16 dic), el agua de canales aún supera la norma de riego en algunos metales.", contact: "Regantes" }
+    ],
+    facilities: [
+      { id: "OP", name: "Los Bronces (rajo y plantas)", x: 905, y: 210, type: "operacion" },
+      { id: "PN", name: "Descarga de la planta de neutralización (ubicación ilustrativa)", x: 760, y: 180, type: "descarga" },
+      { id: "BSF", name: "Botadero San Francisco (ubicación ilustrativa)", x: 840, y: 265, type: "instalacion" },
+      { id: "DQ", name: "Diques de contención del plan reforzado, 12 dic (ubicación ilustrativa)", x: 705, y: 236, type: "instalacion" }
+    ],
+    map: {
+      terrain: ["#d9ddd0", "#e6eadf", "#eef2ec"], relief: "Cordillera de los Andes",
+      main: andes.map.main, trib: andes.map.trib,
+      labels: [["Río Mapocho", 330, 425, -28], ["Estero San Francisco", 700, 215, -36], ["Río Molina", 600, 540, -38]],
+      areas: [{ d: "M0,470 C80,450 160,520 230,560 C260,580 300,600 320,620 L0,620 Z", fill: "#dfe3e6", label: "Lo Barnechea · Vitacura · Las Condes", lx: 22, ly: 508 }]
+    },
+    people: [
+      { id: "u-resp", name: "Responsable ambiental (usuario demo)", role: "resp", title: "Cargo de ejemplo, no es una persona real" },
+      { id: "u-jefe", name: "Jefe de turno (usuario demo)", role: "jefe", title: "Cargo de ejemplo, no es una persona real" },
+      { id: "u-op", name: "Operador de sala de control (usuario demo)", role: "operador", title: "Cargo de ejemplo, no es una persona real" }
+    ],
+    teams: [{ id: "t-cont", name: "Equipo de contingencia (demo)" }, { id: "t-lab", name: "Laboratorio externo (demo)" }],
+    bump(st, p, h) {
+      const S = this.stations.find((x) => x.id === st);
+      const k = S ? S.k : 0;
+      if (!k) return 0;
+      const e1 = shape(h, hAt(E1), 12, 75), e2 = shape(h, hAt(E2), 8, 90);
+      if (p === "mn") return k * (10.8 * e1 + 6.5 * e2);
+      if (p === "cu") return k * (8.4 * e1 + 4.5 * e2);
+      if (p === "ph") return -Math.min(3.6, k * (3.6 * e1 + 1.9 * e2));
+      if (p === "cond") return k * (1400 * e1 + 800 * e2);
+      if (p === "turb") return k * (18 * e1 + 10 * e2);
+      return 0;
+    },
+    diurnal: andes.diurnal,
+    alerts: [
+      { id: "AL-A11", kind: "ambiental", level: "rojo", param: "mn", station: "SF-2", value: "latest", detAt: "2026-12-11T10:40:00-03:00", status: "seguimiento", assignee: "u-resp",
+        title: "Nuevo episodio: manganeso muy sobre la referencia de riego bajo la descarga",
+        summary: "Simulación basada en el hecho público del 11 de diciembre: la SMA detectó una nueva descarga al estero San Francisco. En la serie simulada el manganeso en SF-2 sigue varias veces sobre la referencia de riego NCh 1333 (0,2 mg/L), aunque bajando. Los valores no son mediciones reales.",
+        recommendation: "Mantener los reportes diarios de caudal y caracterización fisicoquímica que exige la SMA en los cinco puntos del estero. Contrastar con laboratorio acreditado y con los datos de la DGA y la sanitaria.",
+        confidence: "Simulación ilustrativa. Para decidir se usan los datos oficiales y de laboratorio." },
+      { id: "AL-A12", kind: "ambiental", level: "rojo", param: "cu", station: "SF-2", value: "latest", detAt: "2026-12-11T10:40:00-03:00", status: "asignada", assignee: "u-jefe",
+        title: "Cobre sobre la referencia de riego en el estero San Francisco",
+        summary: "Simulación basada en el estudio municipal de Lo Barnechea (muestras del 26 nov), que informó cobre 42,1 veces el límite de riego en el río San Francisco. La serie simulada muestra el cobre aún sobre 0,2 mg/L tras el episodio del 11 de diciembre.",
+        recommendation: "Incluir cobre y los otros metales del estudio (Mn, Cd, Fe, Co, Al, Zn) en la muestra de laboratorio de contraste.",
+        confidence: "Simulación ilustrativa." },
+      { id: "AL-A13", kind: "ambiental", level: "naranja", param: "mn", station: "MP-1", value: "latest", detAt: "2026-12-11T18:00:00-03:00", status: "asignada", assignee: "u-jefe",
+        title: "Manganeso sobre la referencia de riego en el Mapocho (Camino El Bajo)",
+        summary: "Simulación: la señal llega atenuada al Mapocho después de la confluencia con el Molina. Dato público de referencia: el estudio municipal informó manganeso 7,7 veces el límite de riego en este sector (muestras del 26 nov). Aguas abajo están las captaciones de Aguas Cordillera, hoy detenidas preventivamente.",
+        recommendation: "Coordinar con la sanitaria antes de cualquier reanudación de captaciones. Mantener el aviso a regantes.",
+        confidence: "Simulación ilustrativa." },
+      { id: "AL-A01", kind: "ambiental", level: "rojo", param: "mn", station: "SF-2", value: "max", detAt: "2026-11-25T19:30:00-03:00", status: "seguimiento", assignee: "u-resp",
+        title: "Episodio del 25 nov: descarga al estero San Francisco tras corte de energía",
+        summary: "Simulación basada en hechos públicos: según la empresa, un corte de energía provocó el rebalse de piscinas de contención y la descarga de solución de proceso al estero San Francisco. El estudio municipal (26 nov) midió pH 3,81 y manganeso 54,5 veces el límite de riego en el río San Francisco.",
+        recommendation: "Mantener esta alerta en seguimiento mientras siga abierta la contingencia y las MUT de la SMA.",
+        confidence: "Hechos públicos citados; valores de la serie simulados." },
+      { id: "AL-A02", kind: "ambiental", level: "naranja", param: "ph", station: "SF-2", value: "min", detAt: "2026-11-25T20:00:00-03:00", status: "seguimiento", assignee: "u-resp",
+        title: "pH ácido en el estero San Francisco (episodio del 25 nov)",
+        summary: "Simulación basada en el estudio municipal: pH 3,81 en el río San Francisco, bajo el mínimo de 5,5 de la norma de riego. En la serie simulada el pH se recupera hacia valores neutros.",
+        recommendation: "Verificar con laboratorio y registrar en la bitácora cuándo el pH se mantiene estable sobre 6,0.",
+        confidence: "Simulación ilustrativa." }
+    ],
+    log: [
+      ["2026-11-25T18:00:00-03:00", "fuente", "Contexto público", "Según la empresa, un corte de energía en Los Bronces provocó el rebalse de piscinas de contención y la descarga de solución de proceso al estero San Francisco. La empresa lo atribuyó a deshielos y a unos 12 m de nieve (6 m en promedio).", "", "AL-A01", "SF-2", "bb1"],
+      ["2026-11-25T19:30:00-03:00", "sistema", "Alerta generada", "ConfIA (simulación) generó la alerta AL-A01 por manganeso en SF-2.", "", "AL-A01", "SF-2"],
+      ["2026-11-27T12:00:00-03:00", "fuente", "Contexto público", "Descarga de solución neutralizada desde la planta de neutralización al estero (cronología de la SMA).", "", "AL-A01", "SF-2", "red"],
+      ["2026-12-01T17:00:00-03:00", "fuente", "Contexto público", "Aguas Andinas detiene preventivamente 6 de las 8 plantas de Aguas Cordillera por la calidad del Mapocho; el suministro sigue con traspasos desde el Maipo.", "", null, "MP-1", "bb1"],
+      ["2026-12-02T12:00:00-03:00", "fuente", "Contexto público", "La SMA notifica las primeras medidas urgentes y transitorias (MUT) a Anglo American Sur.", "", null, null, "red"],
+      ["2026-12-07T12:00:00-03:00", "fuente", "Contexto público", "Nuevas MUT de la SMA: reportes diarios de caudal y caracterización fisicoquímica en la planta de neutralización y en 5 puntos del río San Francisco hasta 7 días después del cese; programa de vigilancia en 3 días hábiles y plan de manejo en 5. Antecedentes enviados al Ministerio Público.", "", null, null, "sma7"],
+      ["2026-12-08T12:00:00-03:00", "fuente", "Contexto público", "La SMA verifica el cese de las descargas.", "", null, "SF-2", "df14"],
+      ["2026-12-11T10:00:00-03:00", "fuente", "Contexto público", "En una fiscalización, la SMA detecta una nueva descarga al estero San Francisco.", "", "AL-A11", "SF-2", "df14"],
+      ["2026-12-11T10:40:00-03:00", "sistema", "Alerta generada", "ConfIA (simulación) generó las alertas AL-A11 (manganeso) y AL-A12 (cobre) en SF-2.", "", "AL-A11", "SF-2"],
+      ["2026-12-12T12:00:00-03:00", "fuente", "Contexto público", "Anglo American anuncia un plan reforzado: coordinación a cargo de una vicepresidencia, grupo asesor externo, 4 diques en el área San Francisco, camiones de succión, más pronósticos y monitoreo en el estero y el Mapocho, y cumplimiento de las MUT.", "", null, null, "aa12"],
+      ["2026-12-14T12:00:00-03:00", "fuente", "Contexto público", "En el Senado, la SMA informa daños y roturas en el sistema de neutralización. La empresa detuvo la producción de cátodos para priorizar la contención. Aguas Andinas reportó manganeso de casi 17 mg/L (0,74 antes de la contingencia).", "", null, null, "df14"],
+      ["2026-12-16T12:00:00-03:00", "fuente", "Contexto público", "Estudio encargado por la Municipalidad de Lo Barnechea (laboratorio AirTestLab, muestras del 26 nov): siete metales sobre el límite de riego NCh 1333. En el río San Francisco, Mn 54,5 veces, Cu 42,1 veces, Cd 10,1 veces y pH 3,81. En el Mapocho (Camino El Bajo), Mn 7,7 veces, Cu 9 veces, Cd 0,088 mg/L y Fe 42,07 mg/L.", "", "AL-A13", "MP-1", "cnn"],
+      ["2026-12-16T13:00:00-03:00", "fuente", "Contexto público", "El Gobierno anuncia que la SMA formulará cargos. La Seremi de Salud mantiene dos sumarios y las plantas de agua del Mapocho siguen detenidas. La SMA anunció una conferencia para el 17 dic a las 12:30.", "", null, null, "bb16"]
+    ],
+    labs: [],
+    actions: [],
+    reports: [],
+    thrVersions: [
+      { st: "*", param: "mn", v: 1, value: "máx. 0,2 mg/L", t: 4000, by: "sistema", reason: "Referencia de la norma de riego NCh 1333" },
+      { st: "*", param: "cu", v: 1, value: "máx. 0,2 mg/L", t: 4000, by: "sistema", reason: "Referencia de la norma de riego NCh 1333" },
+      { st: "*", param: "ph", v: 1, value: "5,5 a 9,0", t: 4000, by: "sistema", reason: "Referencia de la norma de riego NCh 1333" }
+    ],
+    lastLab: {
+      "SF-2": "Dato público, no de este punto exacto: estudio municipal (AirTestLab, 26 nov) en el río San Francisco con Mn 54,5 veces y Cu 42,1 veces el límite de riego, y pH 3,81 (CNN Chile, 16 dic).",
+      "MP-1": "Dato público: mismo estudio en el Mapocho, Camino El Bajo, con Mn 7,7 veces, Cu 9 veces, Cd 0,088 mg/L (límite 0,01) y Fe 42,07 mg/L (límite 5)."
+    }
+  };
+
+  const COMPANIES = [anglo, andes, norte, sur];
 
   /* ---------- construcción del conjunto de datos de una empresa ---------- */
   function build(co) {
@@ -446,12 +591,13 @@
     const person = (id) => co.people.find((p) => p.id === id) || co.teams.find((t) => t.id === id);
     const val = (a) => {
       if (a.value === "latest") { const l = latestOf(series, a.station, a.param); return l ? l.v : null; }
+      if (a.value === "max" || a.value === "min") { const arr = series[a.station][a.param].map((d) => d.v).filter((v) => v != null); return a.value === "max" ? Math.max(...arr) : Math.min(...arr); }
       if (a.value === "peak") { const arr = series[a.station][a.param].slice(-30).map((d) => d.v).filter((v) => v != null); return Math.max(...arr); }
       return a.value;
     };
-    const ALERTS = co.alerts.map((a) => Object.assign({}, a, { value: val(a), time: ago(a.det) }));
+    const ALERTS = co.alerts.map((a) => Object.assign({}, a, { value: val(a), time: a.detAt ? new Date(a.detAt) : ago(a.det) }));
     let n = 0;
-    const LOG = co.log.map(([h, by, action, text, reason, alert, station]) => ({ id: "", t: ago(h), by, action, text, reason, alert, station, evidence: [] }))
+    const LOG = co.log.map(([h, by, action, text, reason, alert, station, src]) => ({ id: "", t: typeof h === "string" ? new Date(h) : ago(h), by, action, text, reason, alert, station, evidence: [], src: src ? co.sources[src] : null }))
       .sort((a, b) => a.t - b.t);
     LOG.forEach((e) => (e.id = "B-" + String(++n).padStart(4, "0")));
     const T = (x) => Object.assign({}, x, { t: ago(x.t) });

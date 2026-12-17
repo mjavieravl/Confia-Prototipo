@@ -131,6 +131,7 @@
     if (!id) return null;
     if (id === "yo") return A.me();
     if (id === "sistema") return { id, name: "ConfIA (sistema)", role: null, title: "Generación automática" };
+    if (id === "fuente") return { id, name: "Fuente pública", role: null, title: "Noticia o comunicado citado" };
     return D.person(id) || { id, name: id };
   };
   A.whoName = (id) => (id === "yo" ? `${A.session.name} (tú)` : (A.who(id) || { name: "—" }).name);
@@ -157,7 +158,9 @@
   A.baseline = (st, pid) => {
     const k = D.co.id + st + pid;
     if (baseCache[k]) return baseCache[k];
-    const arr = D.series[st][pid].slice(0, D.HOURS - 24 * 7).map((d) => d.v).filter((v) => v != null);
+    const end = D.co.baselineEnd ? new Date(D.co.baselineEnd) : null;
+    const src = end ? D.series[st][pid].filter((d) => d.t < end) : D.series[st][pid].slice(0, D.HOURS - 24 * 7);
+    const arr = src.map((d) => d.v).filter((v) => v != null);
     const mean = arr.reduce((a, b) => a + b, 0) / arr.length;
     const sd = Math.sqrt(arr.reduce((a, b) => a + (b - mean) ** 2, 0) / arr.length);
     return (baseCache[k] = { mean, sd, lo: mean - 2 * sd, hi: mean + 2 * sd });
@@ -211,7 +214,7 @@
   };
 
   /* traslado aguas abajo (velocidades referenciales por cuenca) */
-  const FLOWV = { andes: [0.5, 1.0], norte: [0.3, 0.6], sur: [0.6, 1.2] };
+  const FLOWV = { andes: [0.5, 1.0], norte: [0.3, 0.6], sur: [0.6, 1.2], anglo: [0.5, 1.0] };
   A.eta = (km) => { const [a, b] = FLOWV[D.co.id]; return [(km * 1000) / b / 3600, (km * 1000) / a / 3600]; };
   A.fmtH = (h) => (h < 1 ? `${Math.round(h * 60)} min` : `${fmt(h, h < 10 ? 1 : 0)} h`);
   A.etaText = (km) => { const [a, b] = A.eta(km); return `${A.fmtH(a)} a ${A.fmtH(b)}`; };
@@ -318,9 +321,10 @@
     a.click();
     setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   };
+  A.srcLink = (src) => (src ? `<a class="src" href="${esc(src.url)}" target="_blank" rel="noopener">Fuente: ${esc(src.name)}</a>` : "");
   A.empty = (title, text, action = "") => `<div class="empty">${ic("filtro")}<div><strong>${esc(title)}</strong><p>${text}</p>${action}</div></div>`;
   A.locked = (k) => `<p class="locked">${ic("candado")}<span>${esc(A.denyText(k))}</span></p>`;
-  A.legend = () => `<div class="legend"><span><i class="sw"></i>Medición</span><span><i class="sw sw-band"></i>Línea base estacional (±2σ, ilustrativa)</span><span><i class="sw sw-thr"></i>Umbral preventivo</span></div>`;
+  A.legend = () => `<div class="legend"><span><i class="sw"></i>Medición</span><span><i class="sw sw-band"></i>${D && D.co.baselineEnd ? "Línea base previa al 25 nov (±2σ, simulada)" : "Línea base estacional (±2σ, ilustrativa)"}</span><span><i class="sw sw-thr"></i>Umbral preventivo</span></div>`;
   A.chartFor = (el, st, pid, hours, h = 220) => {
     const data = D.series[st][pid].slice(-hours - 1);
     const b = A.baseline(st, pid);

@@ -7,7 +7,7 @@
 
   const PUBLIC = ["inicio", "empresa", "login"];
   const ALIAS = { propuesta: "inicio", dashboard: "resumen", hoy: "resumen", analisis: "puntos", cumplimiento: "reportes", configuracion: "umbrales" };
-  const TITLES = { inicio: "Inicio", empresa: "Elegir empresa", login: "Iniciar sesión", resumen: "Resumen operativo", mapa: "Mapa de cuenca", puntos: "Puntos de monitoreo", punto: "Detalle del punto", instrumentos: "Estado de instrumentos", alertas: "Centro de alertas", alerta: "Alerta", bitacora: "Bitácora", reportes: "Reportes", reporte: "Informe", aprobaciones: "Aprobaciones", umbrales: "Umbrales", usuarios: "Usuarios y roles", captaciones: "Captaciones aguas abajo", pozos: "Pozos y bofedales", tranque: "Tranque y lluvias" };
+  const TITLES = { inicio: "Inicio", empresa: "Elegir empresa", login: "Iniciar sesión", resumen: "Resumen operativo", mapa: "Mapa de cuenca", puntos: "Puntos de monitoreo", punto: "Detalle del punto", instrumentos: "Estado de instrumentos", alertas: "Centro de alertas", alerta: "Alerta", bitacora: "Bitácora", reportes: "Reportes", reporte: "Informe", aprobaciones: "Aprobaciones", umbrales: "Umbrales", usuarios: "Usuarios y roles", captaciones: "Captaciones aguas abajo", pozos: "Pozos y bofedales", tranque: "Tranque y lluvias", contingencia: "Contingencia Los Bronces" };
   const PARENT = { punto: "puntos", alerta: "alertas", reporte: "reportes" };
 
   function navHTML() {
@@ -36,6 +36,7 @@
       <div class="ctx-item"><span class="k">Faena</span><span class="v">${esc(co.faena)}</span></div>
       <div class="ctx-item hide-sm"><span class="k">Cuenca</span><span class="v">${esc(co.cuenca)}</span></div>
       <div class="ctx-item ctx-fresh ${fr.delayed ? "bad" : fr.late.length ? "warn" : ""}"><span class="k">Datos</span><span class="v">${ic("reloj")} ${fr.newest ? A.hhmm(fr.newest) + " · " + A.rel(fr.newest) : "sin datos"}${fr.late.length ? ` <a href="#/instrumentos?estado=problema" class="late">${fr.late.length} con demora</a>` : ""}</span></div>
+      ${co.real ? `<a class="ctx-real" href="#/contingencia">Contexto público real · lecturas simuladas</a>` : ""}
       <div class="ctx-user"><span class="avatar" aria-hidden="true">${esc(initials)}</span><span><span class="v">${esc(s.name)}</span><span class="role-chip">${CF.ROLES[s.role].name}</span></span></div>`;
     $("#menuBtn").addEventListener("click", (e) => { e.stopPropagation(); document.body.classList.toggle("nav-open"); });
   }
@@ -51,7 +52,7 @@
     if (!isPublic && !A.session) { location.replace("#/empresa"); return; }
     if (!V[route]) route = A.session ? "resumen" : "inicio";
     if (A.session && !A.D()) A.load(A.session.co);
-    if (A.session && ["captaciones", "pozos", "tranque"].includes(route) && A.D().co.module.route !== route) route = A.D().co.module.route;
+    if (A.session && ["captaciones", "pozos", "tranque", "contingencia"].includes(route) && A.D().co.module.route !== route) route = A.D().co.module.route;
     const v = $("#view");
     const same = current === route + "/" + (arg || "");
     current = route + "/" + (arg || "");
@@ -62,7 +63,8 @@
     document.body.classList.remove("nav-open");
     if (!isPublic) shellChrome(route);
     A.keepScroll = false;
-    V[route](v, arg ? decodeURIComponent(arg) : null, query);
+    try { V[route](v, arg ? decodeURIComponent(arg) : null, query); }
+    catch (err) { console.error(err); v.innerHTML = A.empty("No se pudo mostrar esta pantalla", "Ocurrió un error al cargar los datos de la demo. Vuelve al resumen o reinicia los datos de esta empresa en Usuarios y roles.", `<a class="btn" href="#/resumen">Ir al resumen</a>`); }
     document.title = `${TITLES[route] || "ConfIA"} · ConfIA (demo)`;
     if (!same && !A.keepScroll) window.scrollTo(0, 0);
   };
